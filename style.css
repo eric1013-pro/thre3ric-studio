@@ -47,6 +47,7 @@ nav a:hover { color: #7FB0FF; }
 #quack img { right: -9vw; width: 71vw; max-width: none; }
 #dko img { width: min(50vw, 720px); right: 5vw; }
 #dko img { -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+#pantal img { width: 78vw; right: -8vw; max-width: none; -webkit-mask: linear-gradient(90deg, transparent 2%, #000 24%), linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(90deg, transparent 2%, #000 24%), linear-gradient(transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 
 /* 개발 과정 */
 .process { background: #000; color: #fff; margin-top: calc(var(--rise) * -1 + clamp(12px, 1.9vw, 30px)); padding: calc(var(--rise) + 20px) 0 calc(var(--rise) + 40px); clip-path: polygon(0 var(--rise), 100% 0, 100% calc(100% - var(--rise)), 0 100%); }
@@ -123,6 +124,7 @@ footer small { font-size: 15px; }
   .work img { position: static; transform: none; align-self: flex-end; }
   #quack img { width: min(104vw, 760px); margin: -9vw calc(var(--gutter) * -1) 0 calc(var(--gutter) * -1); clip-path: polygon(0 25.4%, 100% 0, 100% 100%, 0 100%); }
   #dko img { width: min(82vw, 560px); margin: -6vw 0 calc(var(--rise) * .55); }
+  #pantal img { width: 136vw; margin: 14px 0 calc(var(--rise) * .7); align-self: center; -webkit-mask: linear-gradient(transparent, #000 14%, #000 82%, transparent); mask: linear-gradient(transparent, #000 14%, #000 82%, transparent); }
   .film { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
   .film .now { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 20px; align-items: start; padding-top: 20px; }
   .film .now output { font-size: 44px; } .film .now h3 { margin-top: 0; }
