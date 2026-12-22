@@ -48,6 +48,7 @@ nav a:hover { color: #7FB0FF; }
 #dko img { width: min(50vw, 720px); right: 5vw; }
 #dko img { -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 #seoul img { inset: 0; width: 100%; height: 100%; transform: none; object-fit: cover; object-position: 0 50%; -webkit-mask: linear-gradient(90deg, rgb(0 0 0 / .16) 26%, #000 58%); mask: linear-gradient(90deg, rgb(0 0 0 / .16) 26%, #000 58%); }
+#origami img { inset: 0; width: 100%; height: 100%; transform: none; object-fit: cover; object-position: 100% 60%; -webkit-mask: linear-gradient(90deg, rgb(0 0 0 / .22) 30%, #000 56%); mask: linear-gradient(90deg, rgb(0 0 0 / .22) 30%, #000 56%); }
 #pantal img { width: 78vw; right: -8vw; max-width: none; -webkit-mask: linear-gradient(90deg, transparent 2%, #000 24%), linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(90deg, transparent 2%, #000 24%), linear-gradient(transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 
 /* 개발 과정 */
@@ -126,6 +127,7 @@ footer small { font-size: 15px; }
   #quack img { width: min(104vw, 760px); margin: -9vw calc(var(--gutter) * -1) 0 calc(var(--gutter) * -1); clip-path: polygon(0 25.4%, 100% 0, 100% 100%, 0 100%); }
   #dko img { width: min(82vw, 560px); margin: -6vw 0 calc(var(--rise) * .55); }
   #seoul img { width: 100vw; max-width: none; height: 104vw; margin: 6px 0 0; align-self: center; object-position: 42% 50%; -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
+  #origami img { width: 100vw; max-width: none; height: 96vw; margin: 6px 0 0; align-self: center; object-position: 84% 50%; -webkit-mask: linear-gradient(transparent, #000 8%); mask: linear-gradient(transparent, #000 8%); }
   #pantal img { width: 136vw; margin: 14px 0 calc(var(--rise) * .7); align-self: center; -webkit-mask: linear-gradient(transparent, #000 14%, #000 82%, transparent); mask: linear-gradient(transparent, #000 14%, #000 82%, transparent); }
   .film { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
   .film .now { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 20px; align-items: start; padding-top: 20px; }
