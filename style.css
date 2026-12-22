@@ -131,7 +131,7 @@ footer small { font-size: 15px; }
   #seoul img { width: 100vw; max-width: none; height: 104vw; margin: 6px 0 0; align-self: center; object-position: 42% 50%; -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
   #gemflip img { width: 100vw; max-width: none; height: 144vw; margin: -8vw 0 0; align-self: center; object-position: 95% 50%; -webkit-mask: linear-gradient(transparent, #000 14%); mask: linear-gradient(transparent, #000 14%); }
   #sky img { width: 150vw; margin: 10px 0 calc(var(--rise) * .75); align-self: center; -webkit-mask: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
-  #origami img { width: 100vw; max-width: none; height: 96vw; margin: 6px 0 0; align-self: center; object-position: 84% 50%; -webkit-mask: linear-gradient(transparent, #000 8%); mask: linear-gradient(transparent, #000 8%); }
+  #origami img { width: 100vw; max-width: none; height: 96vw; margin: 6px 0 0; align-self: center; object-position: 100% 50%; -webkit-mask: linear-gradient(transparent, #000 8%); mask: linear-gradient(transparent, #000 8%); }
   #pantal img { width: 136vw; margin: 14px 0 calc(var(--rise) * .7); align-self: center; -webkit-mask: linear-gradient(transparent, #000 14%, #000 82%, transparent); mask: linear-gradient(transparent, #000 14%, #000 82%, transparent); }
   .film { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
   .film .now { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 20px; align-items: start; padding-top: 20px; }
