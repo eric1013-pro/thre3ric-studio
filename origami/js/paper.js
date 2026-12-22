@@ -1,18 +1,8 @@
 // 색종이의 색과 질감, 그리고 접힌 상태를 캔버스에 그리는 일.
 (root => {
-  const { geom: G, fold: F } = root.Ori;
+  const { geom: G, fold: F, papers } = root.Ori;
 
-  const colors = {
-    dahong: { name: '다홍', front: '#e0452c', back: '#fbf4e8' },
-    chija: { name: '치자', front: '#f3b230', back: '#fdf7e6' },
-    jjok: { name: '쪽빛', front: '#2c5ba6', back: '#eaf0f8' },
-    jaju: { name: '자주', front: '#8e2f62', back: '#f7e8ee' },
-    bunhong: { name: '분홍', front: '#ee8ca2', back: '#fdf0ef' },
-    meok: { name: '먹색', front: '#45424c', back: '#e9e6e0', ink: '#fbe9b7' },
-    mulgyeol: { name: '물결무늬', front: '#2f6fb3', back: '#f4f7fa', tile: 'wave' },
-    kkot: { name: '꽃무늬', front: '#d8405f', back: '#fff3ea', tile: 'flower' }
-  };
-  const get = id => colors[id] ?? colors.dahong;
+  const { colors, get } = papers;
 
   const sheet = (w, h = w) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
@@ -50,30 +40,6 @@
       d.data[i] = d.data[i + 1] = d.data[i + 2] = v > 0 ? 255 : 40; d.data[i + 3] = Math.abs(v) * 17;
     }
     gx.putImageData(d, 0, 0); x.drawImage(grain, 0, 0);
-    return c;
-  }
-
-  const tiles = {};
-  function tile(kind) {
-    if (tiles[kind]) return tiles[kind];
-    const N = 96, c = tiles[kind] = sheet(N), x = c.getContext('2d');
-    if (kind === 'wave') {
-      x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.62)';
-      for (const [cx, cy] of [[0, 48], [96, 48], [48, 72], [0, 96], [96, 96], [48, 120], [48, 24], [0, 0], [96, 0]].sort((a, b) => a[1] - b[1]))
-        for (const r of [46, 32, 18]) {
-          x.beginPath(); x.arc(cx, cy, r, Math.PI, 0); x.fillStyle = '#2f6fb3'; x.fill(); x.stroke();
-        }
-    } else {
-      const flower = (cx, cy, r, col) => {
-        x.fillStyle = col;
-        for (let k = 0; k < 5; k++) {
-          const a = k * 1.2566 - 1.57;
-          x.beginPath(); x.arc(cx + Math.cos(a) * r * .62, cy + Math.sin(a) * r * .62, r * .5, 0, 7); x.fill();
-        }
-        x.fillStyle = '#f3b230'; x.beginPath(); x.arc(cx, cy, r * .3, 0, 7); x.fill();
-      };
-      flower(26, 28, 17, '#fff1ea'); flower(72, 74, 17, '#fff1ea'); flower(74, 24, 9, '#f7b6bd'); flower(24, 76, 9, '#f7b6bd');
-    }
     return c;
   }
 
@@ -124,6 +90,27 @@
     x.fillStyle = per.get(image); x.fill(); x.restore();
   }
 
+  // 종이 한쪽 면의 무늬와 결. 바탕색은 먼저 칠해 두어야 한다
+  function print(x, id, up) {
+    const s = papers.side(id, up);
+    if (s.image && s.whole) { x.save(); x.clip(); x.drawImage(s.image, -.5, -.5, 1, 1); x.restore(); } else if (s.image) fillWith(x, s.image, s.size);
+    fillWith(x, texture(), .8);
+  }
+
+  // 펼친 종이 앞뒤를 나란히 담은 그림. 3D에서 종이에 입힌다
+  const skins = new Map();
+  function skin(id, N = 1024) {
+    if (skins.has(id)) return skins.get(id);
+    const c = sheet(N * 2, N), x = c.getContext('2d');
+    [true, false].forEach((up, i) => {
+      x.save(); x.setTransform(N, 0, 0, N, N * (i + .5), N / 2); x.beginPath(); x.rect(-.5, -.5, 1, 1);
+      x.fillStyle = up ? get(id).front : get(id).back; x.fill(); print(x, id, up); x.restore();
+    });
+    if (skins.size > 5) skins.delete(skins.keys().next().value);
+    skins.set(id, c);
+    return c;
+  }
+
   // x는 종이 좌표로 맞춰진 캔버스, px는 화면 1픽셀의 종이 길이
   function draw(x, state, paperId, { px, dpr = 1, shadow = true, rim = 1 } = {}) {
     const c = get(paperId);
@@ -139,8 +126,7 @@
       }
       x.fillStyle = g.up ? c.front : c.back; x.fill();
       x.shadowColor = 'transparent';
-      if (g.up && c.tile) fillWith(x, tile(c.tile), .16);
-      fillWith(x, texture(), .8);
+      print(x, paperId, g.up);
       x.restore();
 
       const polys = g.list.map(f => f.poly), b = F.bbox(g.list);
@@ -192,13 +178,14 @@
 
   // 완성한 뒤 얹는 그림: 눈, 코, 줄기
   function decorate(x, decor, paperId, under) {
-    const ink = get(paperId).ink ?? '#2a2024';
+    const ink = get(paperId).face ?? '#2a2024';
     for (const d of decor ?? []) {
       if (!!d.under !== under) continue;
-      x.fillStyle = d.c ?? ink; x.strokeStyle = d.c ?? ink; x.lineWidth = .011; x.lineCap = x.lineJoin = 'round';
+      x.fillStyle = d.c ?? ink; x.strokeStyle = d.c ?? ink; x.lineWidth = d.w ?? .011; x.lineCap = x.lineJoin = 'round';
       const [p] = d.pts;
       x.beginPath();
-      if (d.k === 'dot') { x.arc(p[0], p[1], d.r, 0, 7); x.fill(); }
+      if (d.k === 'text') { x.save(); x.translate(p[0], p[1]); x.scale(d.r / 40, d.r / 40); x.font = '40px Jua, "Gowun Dodum", "Malgun Gothic", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(d.s, 0, 0); x.restore(); }
+      else if (d.k === 'dot') { x.arc(p[0], p[1], d.r, 0, 7); x.fill(); }
       else if (d.k === 'slit') { x.ellipse(p[0], p[1], d.r * .42, d.r, 0, 0, 7); x.fill(); }
       else if (d.k === 'oval') { x.ellipse(p[0], p[1], d.r, d.r * .72, 0, 0, 7); x.fill(); }
       else {
@@ -244,5 +231,5 @@
     return c;
   }
 
-  root.Ori.paper = { colors, get, texture, draw, decorate, pose, extent, thumb, swatch };
+  root.Ori.paper = { colors, get, texture, draw, decorate, pose, extent, thumb, swatch, skin, sheet, forget: id => skins.delete(id) };
 })(globalThis);

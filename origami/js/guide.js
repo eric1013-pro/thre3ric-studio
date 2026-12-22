@@ -12,8 +12,10 @@
   function sameLayers(state, op, user) {
     // 선만 내는 단계는 어느 쪽에서 접어도 결과가 같다
     if (op.t === 'fold' && G.side(op.grab, op.line) * G.side(user.grab, op.line) <= 0) return false;
+    // 선만 낼 때는 선이 지나가는 겹만 같으면 된다. 선 바깥에 통째로 놓인 겹은 쪽마다 다르다
+    const cut = set => op.t === 'fold' ? set : new Set([...set].filter(i => { const d = state[i].poly.map(p => G.side(p, op.line)); return Math.min(...d) < -1e-6 && Math.max(...d) > 1e-6; }));
     const w = wanted(state, op);
-    return !!w && F.options(state, op.line, user.grab, op.dir).some(o => same(o.set, w));
+    return !!w && F.options(state, op.line, user.grab, op.dir).some(o => same(cut(o.set), cut(w)));
   }
 
   function sameLanding(state, op, user) {

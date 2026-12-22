@@ -100,6 +100,11 @@
   }
   const valid = state => obeys(rules(state), state.map((_, i) => i));
 
+  // 바로 앞 동작에서 움직인 조각의 번호. 3D로 보여줄 때 쓴다
+  const trails = new WeakMap();
+  const trail = state => trails.get(state) ?? { moved: new Set() };
+  const mark = (state, moved) => { trails.set(state, { moved: new Set(moved) }); return state; };
+
   // 안으로 접기: 움직이는 겹을 위아래로 갈라 그 사이에 끼운다. 종이를 뚫지 않는 자리를 찾는다
   function tuck(state, parts, set, line) {
     const m = G.mirror(line), ids = [...set].sort((a, b) => a - b), facets = [], fix = [], mov = [];
@@ -119,7 +124,12 @@
       const order = [...fix.slice(0, g), ...low.map(i => mov[i]), ...high.map(i => mov[i]), ...fix.slice(g)].filter(k => k !== undefined);
       const at = [];
       order.forEach((k, n) => { at[k] = n; });
-      if (obeys(list, at)) return order.map(k => facets[k]);
+      if (obeys(list, at)) {
+        const next = order.map(k => facets[k]), up = new Set(high.map(i => mov[i])), all = new Set(mov);
+        const which = s => new Set(order.flatMap((k, n) => s.has(k) ? [n] : []));
+        trails.set(next, { moved: which(all), high: which(up) });
+        return next;
+      }
     }
     return null;
   }
@@ -175,15 +185,18 @@
   // n겹을 골랐을 때 실제로 움직이는 묶음
   const pick = (opts, n) => opts.find(o => o.n >= n) ?? opts[opts.length - 1];
 
+  // 진짜 종이처럼 너무 두꺼워지면 더 접히지 않는다. 접을 때마다 조각이 곱절로 늘어 화면이 멈추는 것도 막는다
+  const LIMIT = 128;
   function applyOp(state, op) {
     if (op.t === 'flip') {
       const x = center(state)[0], m = [-1, 0, 0, 1, 2 * x, 0];
-      return state.map(f => move(f, m, true)).reverse();
+      return mark(state.map(f => move(f, m, true)).reverse(), state.keys());
     }
     if (op.t === 'turn') {
       const m = G.rotation(op.deg, center(state));
-      return state.map(f => move(f, m, false));
+      return mark(state.map(f => move(f, m, false)), state.keys());
     }
+    if (state.length > LIMIT) return state;
     const p = recall(state, op.line, op.grab, op.dir);
     if (!p) return state;
     const { set, next } = pick(p.options, op.n ?? 1);
@@ -191,7 +204,13 @@
 
     if (op.t === 'crease') {
       if (![...set].some(i => p.parts[i].fix)) return state;
-      return state.flatMap((f, i) => set.has(i) && p.parts[i].fix ? [p.parts[i].fix, p.parts[i].mov] : [f]);
+      const next = [], swing = [];
+      state.forEach((f, i) => {
+        const { fix, mov } = p.parts[i];
+        if (!set.has(i)) next.push(f);
+        else { if (fix) next.push(fix); swing.push(next.push(mov) - 1); }
+      });
+      return mark(next, swing);
     }
     const m = G.mirror(op.line), fixed = [], moved = [];
     state.forEach((f, i) => {
@@ -200,7 +219,8 @@
       moved.unshift(move(p.parts[i].mov, m, true));
     });
     if (!fixed.length) return state;
-    return op.dir === 'back' ? [...moved, ...fixed] : [...fixed, ...moved];
+    const back = op.dir === 'back', from = back ? 0 : fixed.length;
+    return mark(back ? [...moved, ...fixed] : [...fixed, ...moved], moved.map((_, i) => from + i));
   }
 
   // 펼친 종이 위의 접은 선. 색면을 앞에 두고 봤을 때의 골과 산
@@ -225,5 +245,5 @@
 
   const run = (startOpt, ops) => ops.reduce(applyOp, start(startOpt));
 
-  root.Ori.fold = { start, bbox, center, options, pick, applyOp, creases, run, valid, landing };
+  root.Ori.fold = { LIMIT, start, bbox, center, options, pick, applyOp, creases, run, valid, landing, trail };
 })(globalThis);

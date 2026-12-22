@@ -1,28 +1,24 @@
 // 작업대: 종이를 그리고, 손으로 끄는 동작을 접기로 바꾼다.
-// host가 알려주는 것: state, shown, paper, tool, step, openOps, busy / 받아가는 것: drop, commit, miss
+// host가 알려주는 것: state, shown, paper, tool, step, openOps, busy, twin(함께 접을 맞은편), goal(맞출 모양), box(늘 보일 범위)
+// 받아가는 것: drop, commit, touch, zoomed
 (root => {
-  const { geom: G, fold: F, snap, guide, paper: P } = root.Ori;
+  const { geom: G, fold: F, snap, guide, marks: M, paper: P } = root.Ori;
   const calm = root.matchMedia?.('(prefers-reduced-motion: reduce)') ?? { matches: false };
   const ease = k => k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2;
-
-  // 접는 방향마다 선의 색과 모양이 다르다
-  const MARK = {
-    front: { c: '#1f56b5', dash: [9, 7] }, back: { c: '#cf2f1a', dash: [12, 6, 1, 6] }, in: { c: '#7b3f98', dash: [4, 5] }
-  };
 
   root.Ori.board = (canvas, host) => {
     const ctx = canvas.getContext('2d');
     const cam = { x: 0, y: 0, s: 0 };
     let W = 1, H = 1, dpr = 1, raf = 0, drag = null, motion = null, tease = false, bits = [];
+    let pinch = null, pan = null;
+    const look = { k: 1, x: 0, y: 0 }, hands = new Map();      // 손으로 키운 배율과 옮긴 거리
     const tweens = new Set();
 
     // ── 화면과 종이 좌표
-    const toPaper = e => {
-      const r = canvas.getBoundingClientRect();
-      return [(e.clientX - r.left - W / 2) / cam.s + cam.x, (e.clientY - r.top - H / 2) / cam.s + cam.y];
-    };
-    function aim() {
-      const b = P.extent(host.shown());
+    const fromMiddle = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left - W / 2, e.clientY - r.top - H / 2]; };
+    const toPaper = e => { const [x, y] = fromMiddle(e); return [x / cam.s + cam.x, y / cam.s + cam.y]; };
+    function fit() {
+      const b = { ...(host.box?.() ?? P.extent(host.shown())) };
       // 따라 접을 때는 화살표가 닿는 곳까지 화면에 들어오게 한다
       for (const op of host.openOps()) if (op.line) {
         const [x, y] = guide.target(op);
@@ -30,8 +26,20 @@
       }
       const w = b.x1 - b.x0, h = b.y1 - b.y0;
       const base = Math.min(W, H) * .84 / Math.SQRT2;
-      return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, s: Math.max(40, Math.min(W * .8 / w, H * .8 / h, base * 1.75)) };
+      return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, s: Math.max(40, Math.min(W * .8 / w, H * .8 / h, base * 1.75)), w, h };
     }
+    function aim() { const f = fit(); return { x: f.x + look.x, y: f.y + look.y, s: f.s * look.k }; }
+    // 화면의 한 점 아래에 있던 종이 자리를 그대로 둔 채 키우고 줄인다
+    function zoom(k, spot, p) {
+      const f = fit(), was = look.k, hold = (v, m) => Math.max(-m, Math.min(m, v));
+      look.k = Math.max(1, Math.min(6, k));
+      const s = f.s * look.k, free = look.k > 1.01;
+      look.x = free ? hold(p[0] - spot[0] / s - f.x, f.w / 2) : 0; look.y = free ? hold(p[1] - spot[1] / s - f.y, f.h / 2) : 0;
+      if (free) Object.assign(cam, aim());
+      if ((was > 1.01) !== free) host.zoomed?.(free);
+      wake();
+    }
+    function unzoom() { zoom(1, [0, 0], [0, 0]); }
     function resize() {
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -46,7 +54,8 @@
       if (calm.matches || document.hidden) { step(1); wake(); return Promise.resolve(); }
       return new Promise(done => { tweens.add({ t0: performance.now(), ms, step, done }); wake(); });
     }
-    function wake() { raf ||= requestAnimationFrame(tick); }
+    function wake() { if (!root.document.documentElement.classList.contains('veil')) raf ||= requestAnimationFrame(tick); }
+    root.addEventListener?.('unveil', wake);
     function tick(now) {
       raf = 0;
       for (const t of [...tweens]) {
@@ -90,7 +99,8 @@
       P.decorate(ctx, decor, paper, false);
       ctx.restore();
       if (live?.op && live.dir !== 'front') ghost(live.op, px);
-      if (live?.line) creaseLine(live.line, host.state(), live.dir, px, .55);
+      if (live?.line) M.crease(ctx, live.line, host.state(), live.dir, px, .55);
+      const goal = host.goal?.(); if (goal) aimFor(goal, px);
       if (drag?.near) dots(px);
       const step = host.step();
       if (step && !motion && !drag?.preview) hint(step, px, now);
@@ -104,35 +114,11 @@
       return next === st ? null : next;
     }
 
-    // 접는 선이 종이를 지나는 구간
-    function span(line, state, set) {
-      const d = G.sub(line[1], line[0]), l = Math.hypot(...d), u = [d[0] / l, d[1] / l];
-      let lo = Infinity, hi = -Infinity;
-      state.forEach((f, i) => {
-        if (set && !set.has(i)) return;
-        f.poly.forEach((q, j) => {
-          const p = f.poly.at(j - 1), a = G.side(p, line), b = G.side(q, line);
-          if (a * b > 1e-10 || (Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9 && G.dist(p, q) < 1e-9)) return;
-          for (const x of Math.abs(a - b) < 1e-9 ? [p, q] : [G.lerp(p, q, a / (a - b))]) {
-            const t = (x[0] - line[0][0]) * u[0] + (x[1] - line[0][1]) * u[1];
-            lo = Math.min(lo, t); hi = Math.max(hi, t);
-          }
-        });
-      });
-      return lo < hi ? [lo, hi].map(t => [line[0][0] + u[0] * t, line[0][1] + u[1] * t]) : null;
-    }
-
-    function creaseLine(line, state, dir, px, halo = .9, set) {
-      const e = span(line, state, set);
-      if (!e) return;
-      const u = G.sub(e[1], e[0]), l = Math.hypot(...u), k = 12 * px / l;
-      const a = [e[0][0] - u[0] * k, e[0][1] - u[1] * k], b = [e[1][0] + u[0] * k, e[1][1] + u[1] * k];
-      ctx.save(); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b);
-      ctx.strokeStyle = `rgba(255,255,255,${halo})`; ctx.lineWidth = 6 * px; ctx.stroke();
-      const mark = MARK[dir] ?? MARK.front;
-      ctx.strokeStyle = mark.c; ctx.lineWidth = 2.6 * px; ctx.setLineDash(mark.dash.map(v => v * px)); ctx.stroke();
-      ctx.restore();
+    // 도전에서 맞춰야 할 모양의 테두리
+    function aimFor(path, px) {
+      ctx.save(); ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(16,40,46,.55)'; ctx.lineWidth = 6 * px; ctx.stroke(path);
+      ctx.strokeStyle = '#fffdf2'; ctx.lineWidth = 3 * px; ctx.setLineDash([9 * px, 6 * px]); ctx.stroke(path); ctx.restore();
     }
 
     // 뒤나 겹 사이로 들어가는 조각을 비춰 준다
@@ -154,33 +140,9 @@
 
     function hint(op, px, now) {
       if (!op.line) return;
-      const st = host.state(), set = F.pick(F.options(st, op.line, op.grab, op.dir), op.n)?.set;
-      creaseLine(op.line, st, op.dir, px, .9, set);
-      const a = op.grab, b = guide.target(op), d = G.sub(b, a), l = Math.hypot(...d) || 1, n = [-d[1] / l, d[0] / l];
-      // 화살표는 종이 중심에서 바깥쪽으로 휜다
-      const c0 = G.mid(a, b), out = (c0[0] - cam.x) * n[0] + (c0[1] - cam.y) * n[1] >= 0 ? 1 : -1;
-      const c = [c0[0] + n[0] * l * .24 * out, c0[1] + n[1] * l * .24 * out];
-      const head = (p, from) => {
-        const v = G.sub(p, from), m = Math.hypot(...v), u = [v[0] / m, v[1] / m], h = 15 * px, w = 7.5 * px;
-        ctx.beginPath(); ctx.moveTo(...p);
-        ctx.lineTo(p[0] - u[0] * h - u[1] * w, p[1] - u[1] * h + u[0] * w);
-        ctx.lineTo(p[0] - u[0] * h + u[1] * w, p[1] - u[1] * h - u[0] * w); ctx.closePath();
-        ctx.lineWidth = 4 * px; ctx.strokeStyle = '#fff'; ctx.stroke();
-        ctx.fillStyle = op.dir === 'back' ? '#fff' : op.dir === 'in' ? MARK.in.c : '#22272b'; ctx.fill();
-        if (op.dir === 'back') { ctx.lineWidth = 2.4 * px; ctx.strokeStyle = '#22272b'; ctx.stroke(); }
-      };
-      ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(...a); ctx.quadraticCurveTo(...c, ...b);
-      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 7 * px; ctx.stroke();
-      ctx.strokeStyle = op.dir === 'in' ? MARK.in.c : '#22272b'; ctx.lineWidth = 3 * px; ctx.stroke();
-      head(b, c);
-      const k = calm.matches ? .4 : (now / 1300) % 1;
-      ctx.beginPath(); ctx.arc(...a, (9 + 17 * k) * px, 0, 7);
-      ctx.strokeStyle = `rgba(207,47,26,${.75 * (1 - k)})`; ctx.lineWidth = 3 * px; ctx.stroke();
-      ctx.beginPath(); ctx.arc(...a, 9 * px, 0, 7); ctx.fillStyle = '#cf2f1a'; ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * px; ctx.stroke();
-      if (op.t === 'crease') head([a[0] + (c[0] - a[0]) * .12, a[1] + (c[1] - a[1]) * .12], c);
-      ctx.restore();
+      const st = host.state();
+      M.crease(ctx, op.line, st, op.dir, px, .9, M.moving(st, op));
+      M.arrow(ctx, op, [cam.x, cam.y], px, calm.matches ? .4 : (now / 1300) % 1);
     }
 
     function confetti(now) {
@@ -225,14 +187,27 @@
       if (G.dist(d.grab, at) * cam.s < 7) return;
       const op = { t: 'fold', line: line ?? G.bisector(d.grab, at), grab: d.grab, n: d.n, dir: d.dir };
       const next = F.applyOp(st, op);
-      if (next !== st) { d.preview = next; d.line = op.line; d.op = { ...op, t: d.t }; }
+      const twin = next !== st && d.t === 'fold' ? host.twin?.(op) : null;
+      if (next !== st) { d.preview = twin ? F.applyOp(next, twin) : next; d.line = op.line; d.op = { ...op, t: d.t }; }
     }
 
+    // 두 손가락 사이의 거리와 가운데
+    const spread = () => { const [a, b] = [...hands.values()]; return { gap: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), at: G.mid(a, b) }; };
+    const startPinch = () => { pinch = null; if (hands.size === 2 && !motion) { const s = spread(); pinch = { k: look.k, gap: s.gap, p: under(s.at) }; } };
+    const under = q => [q[0] / cam.s + cam.x, q[1] / cam.s + cam.y];
     canvas.addEventListener('pointerdown', e => {
-      if (drag) { if (e.pointerId !== drag.id) cancel(); return; }
-      if (motion || host.busy() || e.button > 0) return;
-      const p = toPaper(e), grab = findGrab(p);
-      if (!grab) return;
+      if (e.button > 0) return;
+      hands.set(e.pointerId, fromMiddle(e));
+      if (hands.size > 1) {
+        // 첫 손가락이 종이를 잡았더라도 접지 않고 바로 확대로 넘어간다
+        if (drag) { tease = drag.wasTease; drag = null; canvas.classList.remove('held'); wake(); }
+        pan = null;
+        startPinch();
+        return;
+      }
+      if (motion) return;
+      const p = toPaper(e), grab = host.busy() ? null : findGrab(p);
+      if (!grab) { if (look.k > 1.01) pan = p; try { canvas.setPointerCapture(e.pointerId); } catch { /* 이미 떨어진 손가락 */ } return; }
       const wasTease = tease;
       tease = false;
       const tool = host.tool(), ops = host.openOps().filter(o => o.line);
@@ -247,6 +222,9 @@
     });
 
     canvas.addEventListener('pointermove', e => {
+      if (hands.has(e.pointerId)) hands.set(e.pointerId, fromMiddle(e));
+      if (pinch && hands.size === 2) { const s = spread(); zoom(pinch.k * s.gap / pinch.gap, s.at, pinch.p); return; }
+      if (pan) { zoom(look.k, fromMiddle(e), pan); return; }
       if (!drag) { canvas.style.cursor = !motion && !host.busy() && findGrab(toPaper(e)) ? 'grab' : ''; return; }
       if (e.pointerId !== drag.id) return;
       const p = toPaper(e), at = [p[0] + drag.off[0], p[1] + drag.off[1]], r = px => px / cam.s;
@@ -287,10 +265,13 @@
       drag = null; canvas.classList.remove('held');
       settle(d, d.at, d.grab, 200).then(() => { motion = null; wake(); });
     }
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(k, e => { if (!hands.delete(e.pointerId)) return; startPinch(); if (!hands.size) pan = null; });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); if (!drag && !motion) zoom(look.k * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), fromMiddle(e), toPaper(e)); }, { passive: false });
+    canvas.addEventListener('dblclick', e => { if (host.busy() || !findGrab(toPaper(e))) unzoom(); });
     canvas.addEventListener('pointerup', release);
     canvas.addEventListener('pointercancel', cancel);
     canvas.addEventListener('lostpointercapture', e => { if (drag?.id === e.pointerId) cancel(); });
-    root.addEventListener('blur', cancel);
+    root.addEventListener('blur', () => { cancel(); hands.clear(); pinch = pan = null; });
     root.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
 
     // ── 밖에서 부르는 동작
@@ -307,7 +288,7 @@
         await tween(300, k => { if (motion) motion.turn = op.deg * k; });
       } else {
         const to = guide.target(op);
-        await settle(op, op.grab, to, 950);
+        host.touch(op); await settle(op, op.grab, to, 950);
         if (op.t === 'crease') await settle(op, to, op.grab, 600);
       }
       motion = null; if (host.state() === st) host.commit(op, op); wake();
@@ -324,7 +305,7 @@
       wake();
     }
     new ResizeObserver(resize).observe(canvas);
-    return { refresh: wake, resize, play, celebrate, tease: on => { tease = on; wake(); }, moving: () => !!(motion || drag), toScreen: p => {
+    return { refresh: wake, resize, play, celebrate, unzoom, tease: on => { tease = on; wake(); }, moving: () => !!(motion || drag), toScreen: p => {
       const r = canvas.getBoundingClientRect();
       return [r.left + W / 2 + (p[0] - cam.x) * cam.s, r.top + H / 2 + (p[1] - cam.y) * cam.s];
     } };
