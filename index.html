@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>THRE3RIC STUDIO</title>
+<meta name="description" content="게임과 앱을 만드는 THRE3RIC STUDIO. 작품과 개발 과정, 로고를 볼 수 있습니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico?v=663cf374"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=b2b7df21">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=7ae91c92">
+</head>
+<body>
+<script src="thre3ric-splash-bars.global.js?v=19e2838c"></script>
+<script>
+// 처음 들어올 때 한 번 스튜디오 인트로. 누르면 건너뛴다. 소리는 '인트로 다시 보기'에서만 난다(브라우저가 자동 재생 소리를 막음)
+(function () {
+  var seen = false;
+  try { seen = !!sessionStorage.getItem('t3-home-intro'); sessionStorage.setItem('t3-home-intro', '1'); } catch (e) {}
+  if (!seen && !location.hash && window.THRE3RIC) THRE3RIC.playBarsSplash({ sound: false });
+})();
+</script>
+<header class="hero">
+  <nav aria-label="페이지 안"><a href="#works">작품</a><a href="#process">개발 과정</a><a href="#logo">로고</a></nav>
+  <div class="say">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6000 700" role="img" aria-label="THRE3RIC"><path fill="#FFFFFF" d="M0 0L708 0L693 92L15 92ZM308 116L400 116L400 700L308 700ZM844 0L936 0L936 700L844 700ZM1460 0L1552 0L1552 700L1460 700ZM960 304L1436 304L1436 396L960 396ZM1688 0L1780 0L1780 700L1688 700ZM1797 0L2344 0L2396 52L2396 313L2344 365L1797 365L1797 273L2275 273L2304 244L2304 121L2275 92L1797 92ZM2090 373L2396 700L2282 700L1985 373ZM4220 0L4312 0L4312 700L4220 700ZM4329 0L4876 0L4928 52L4928 313L4876 365L4329 365L4329 273L4807 273L4836 244L4836 121L4807 92L4329 92ZM4622 373L4928 700L4814 700L4517 373ZM5064 0L5156 0L5156 700L5064 700ZM5292 52L5344 0L5384 0L5384 700L5344 700L5292 648ZM5401 0L6000 0L5988 92L5401 92ZM5401 608L5988 608L6000 700L5401 700Z"/><path fill="#1F75FF" d="M2532 52L2584 0L2624 0L2624 700L2584 700L2532 648ZM2648 0L3240 0L3225 92L2648 92ZM2648 308L3163 308L3176 350L3163 392L2648 392ZM2648 608L3225 608L3240 700L2648 700ZM4084 648L4032 700L3992 700L3992 0L4032 0L4084 52ZM3968 92L3391 92L3376 0L3968 0ZM3968 392L3453 392L3440 350L3453 308L3968 308ZM3968 700L3376 700L3391 608L3968 608Z"/></svg></h1>
+    <p>게임과 앱을 만드는 스튜디오입니다. 만드는 과정도 함께 공개합니다.</p>
+    <div class="row"><a class="btn" href="#works">작품 보기</a><button class="btn line" id="replay" type="button">인트로 다시 보기</button></div>
+  </div>
+  <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 834.64" aria-hidden="true"><path fill="#1F75FF" d="M0 134.64L540 0L540 210L183.6 298.86L183.6 338.86L506 258.48L378 488.39L183.6 536.86L183.6 576.86L540 488L540 700L0 834.64Z"/></svg>
+</header>
+<main>
+<section class="works" id="works" aria-labelledby="h-works">
+  <div class="head"><h2 id="h-works">작품</h2></div>
+  <article class="work" id="quack" style="--c:#18794D;--t:#FFFFFF">
+    <div class="say">
+      <p class="meta"><span>웹 액션 게임</span><b>플레이 가능</b></p>
+      <h3>꽥꽥 특공대</h3>
+      <p>사방에서 몰려오는 적 사이로 꽥! 한 번에 길을 여는 게임입니다. 오리 15종이 저마다 다른 꽥!을 씁니다.</p>
+      <a class="btn white" href="https://eric1013-pro.github.io/quack-commando/">바로 플레이</a>
+    </div>
+    <img src="images/quack/art.png?v=a87d52cc" alt="빨간 머리띠를 두른 노란 오리를 적들이 둘러싼 그림">
+  </article>
+  <article class="work" id="dko" style="--c:#1A1818;--t:#FFFFFF">
+    <div class="say">
+      <p class="meta"><span>크루 앱</span><b>운영 중</b></p>
+      <h3>DKO</h3>
+      <p>크루 채팅과 커뮤니티, 상점, 작품 공간을 한곳에 모은 앱입니다.</p>
+      <a class="btn white" href="https://eric1013-pro.github.io/DKO/">앱 열기</a>
+    </div>
+    <img src="images/dko/art.png?v=c3995831" alt="주황색과 흰색의 DKO 로고">
+  </article>
+</section>
+<section class="process" id="process" aria-labelledby="h-process">
+  <div class="head"><h2 id="h-process">개발 과정</h2>
+  <p class="lead">4.15초짜리 인트로 하나에 시안 250여 개를 만들었습니다. 3과 E는 가로줄 셋이 같고 세로 획의 자리만 다릅니다. 그래서 줄 셋이 3을 스쳐 E가 됩니다. 막대를 끌어 장면마다 멈춰 보세요.</p></div>
+  <div class="film">
+    <div class="stage" id="stage"></div>
+    <div class="now"><output id="sec" for="scrub">1.72초</output><div class="txt"><h3 id="capt">3을 지난다</h3><p id="desc">멈추지 않고 3의 모양을 스쳐 갑니다</p></div><button class="btn" id="run" type="button">소리와 함께 재생</button></div>
+    <label><input type="range" id="scrub" min="0" max="4150" step="10" value="1720" aria-label="인트로 시각"></label>
+  </div>
+  <div class="strip" role="group" aria-label="인트로 장면">
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>0.56초 첫째 줄</b><span>파란 줄이 화면을 가득 채우며 지나갑니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>0.83초 둘째 줄</b><span>먼저 간 줄은 어두워지고 다음 줄이 들어옵니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>1.20초 셋째 줄</b><span>위, 가운데, 아래 순서로 줄 셋이 놓입니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>1.50초 줄이 모인다</b><span>화면 밖에 있던 끝이 보이기 시작합니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>1.62초 한쪽이 이어진다</b><span>오른쪽 끝에 세로 획이 붙습니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>1.72초 3을 지난다</b><span>멈추지 않고 3의 모양을 스쳐 갑니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>1.80초 획이 건너간다</b><span>왼쪽이 이어지고 오른쪽이 열립니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>1.92초 E</b><span>살짝 눌렸다가 제 모양으로 돌아옵니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>2.70초 머문다</b><span>완성된 심볼로 1초 남짓 멈춥니다</span></button>
+    <button class="cell" type="button" aria-pressed="false"><div class="shot"></div><b>3.50초 걷힌다</b><span>줄이 다시 벌어지고 뒤의 화면이 나옵니다</span></button>
+  </div>
+  <div class="board">
+    <div class="top"><h3>꽥꽥 특공대</h3><p>스토어용으로 정리한 화면 여섯 장입니다.</p></div>
+    <div class="strip" tabindex="0" role="group" aria-label="꽥꽥 특공대">
+      <figure><img src="images/quack/shot-1.jpg?v=f8b7a2bc" alt=""><figcaption><b>꽥!</b></figcaption></figure>
+      <figure><img src="images/quack/shot-2.jpg?v=9c524ef7" alt=""><figcaption><b>오리</b></figcaption></figure>
+      <figure><img src="images/quack/shot-3.jpg?v=e8163948" alt=""><figcaption><b>보스</b></figcaption></figure>
+      <figure><img src="images/quack/shot-4.jpg?v=85fc5d16" alt=""><figcaption><b>밤</b></figcaption></figure>
+      <figure><img src="images/quack/shot-5.jpg?v=4fc89bcf" alt=""><figcaption><b>무기</b></figcaption></figure>
+      <figure><img src="images/quack/shot-6.jpg?v=29c2a5b7" alt=""><figcaption><b>달리기</b></figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="logo" id="logo" aria-labelledby="h-logo">
+  <h2 id="h-logo">로고</h2>
+  <div class="again">
+    <h3>2020년의 로고를 2027년에 다시 해석했습니다</h3>
+    <div class="pair">
+      <figure><img src="images/logo/2020.png?v=1ff39e8d" alt="2020년 로고. 청록에서 파랑으로 이어지는 E에 빛이 번지고, 아래에 ERIC1013이 적혀 있다" width="180" height="180"><figcaption>2020</figcaption></figure>
+      <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 834.64" role="img" aria-label="E3"><path fill="#1F75FF" d="M0 134.64L540 0L540 210L183.6 298.86L183.6 338.86L506 258.48L378 488.39L183.6 536.86L183.6 576.86L540 488L540 700L0 834.64Z"/></svg><figcaption>2027</figcaption></figure>
+    </div>
+    <div class="facts">
+      <div><h3>남긴 것</h3><p>오른쪽으로 올라가는 기울기와 꽉 찬 덩어리, 그 덩어리를 가르는 얇은 칼집입니다.</p></div>
+      <div><h3>걷어 낸 것</h3><p>그라데이션과 번지는 빛입니다. 한 가지 파랑만 남겨 작은 아이콘에서도 또렷합니다.</p></div>
+      <div><h3>새로 한 것</h3><p>로고가 움직입니다. E를 이루는 가로줄 셋이 화면을 가르며 들어와 작품의 첫 장면을 엽니다.</p></div>
+    </div>
+  </div>
+  <div class="plates">
+    <div class="plate light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6000 700" role="img" aria-label="THRE3RIC"><path fill="#0B0A16" d="M0 0L708 0L693 92L15 92ZM308 116L400 116L400 700L308 700ZM844 0L936 0L936 700L844 700ZM1460 0L1552 0L1552 700L1460 700ZM960 304L1436 304L1436 396L960 396ZM1688 0L1780 0L1780 700L1688 700ZM1797 0L2344 0L2396 52L2396 313L2344 365L1797 365L1797 273L2275 273L2304 244L2304 121L2275 92L1797 92ZM2090 373L2396 700L2282 700L1985 373ZM4220 0L4312 0L4312 700L4220 700ZM4329 0L4876 0L4928 52L4928 313L4876 365L4329 365L4329 273L4807 273L4836 244L4836 121L4807 92L4329 92ZM4622 373L4928 700L4814 700L4517 373ZM5064 0L5156 0L5156 700L5064 700ZM5292 52L5344 0L5384 0L5384 700L5344 700L5292 648ZM5401 0L6000 0L5988 92L5401 92ZM5401 608L5988 608L6000 700L5401 700Z"/><path fill="#1F75FF" d="M2532 52L2584 0L2624 0L2624 700L2584 700L2532 648ZM2648 0L3240 0L3225 92L2648 92ZM2648 308L3163 308L3176 350L3163 392L2648 392ZM2648 608L3225 608L3240 700L2648 700ZM4084 648L4032 700L3992 700L3992 0L4032 0L4084 52ZM3968 92L3391 92L3376 0L3968 0ZM3968 392L3453 392L3440 350L3453 308L3968 308ZM3968 700L3376 700L3391 608L3968 608Z"/></svg></div>
+    <div class="plate dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6000 700" role="img" aria-label="THRE3RIC"><path fill="#FFFFFF" d="M0 0L708 0L693 92L15 92ZM308 116L400 116L400 700L308 700ZM844 0L936 0L936 700L844 700ZM1460 0L1552 0L1552 700L1460 700ZM960 304L1436 304L1436 396L960 396ZM1688 0L1780 0L1780 700L1688 700ZM1797 0L2344 0L2396 52L2396 313L2344 365L1797 365L1797 273L2275 273L2304 244L2304 121L2275 92L1797 92ZM2090 373L2396 700L2282 700L1985 373ZM4220 0L4312 0L4312 700L4220 700ZM4329 0L4876 0L4928 52L4928 313L4876 365L4329 365L4329 273L4807 273L4836 244L4836 121L4807 92L4329 92ZM4622 373L4928 700L4814 700L4517 373ZM5064 0L5156 0L5156 700L5064 700ZM5292 52L5344 0L5384 0L5384 700L5344 700L5292 648ZM5401 0L6000 0L5988 92L5401 92ZM5401 608L5988 608L6000 700L5401 700Z"/><path fill="#1F75FF" d="M2532 52L2584 0L2624 0L2624 700L2584 700L2532 648ZM2648 0L3240 0L3225 92L2648 92ZM2648 308L3163 308L3176 350L3163 392L2648 392ZM2648 608L3225 608L3240 700L2648 700ZM4084 648L4032 700L3992 700L3992 0L4032 0L4084 52ZM3968 92L3391 92L3376 0L3968 0ZM3968 392L3453 392L3440 350L3453 308L3968 308ZM3968 700L3376 700L3391 608L3968 608Z"/></svg></div>
+    <div class="plate sym light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 834.64" role="img" aria-label="E3"><path fill="#1F75FF" d="M0 134.64L540 0L540 210L183.6 298.86L183.6 338.86L506 258.48L378 488.39L183.6 536.86L183.6 576.86L540 488L540 700L0 834.64Z"/></svg></div>
+    <div class="plate sym blue"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 834.64" role="img" aria-label="E3"><path fill="#FFFFFF" d="M0 134.64L540 0L540 210L183.6 298.86L183.6 338.86L506 258.48L378 488.39L183.6 536.86L183.6 576.86L540 488L540 700L0 834.64Z"/></svg></div>
+    <div class="plate sym dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 834.64" role="img" aria-label="E3"><path fill="#1F75FF" d="M0 134.64L540 0L540 210L183.6 298.86L183.6 338.86L506 258.48L378 488.39L183.6 536.86L183.6 576.86L540 488L540 700L0 834.64Z"/></svg></div>
+  </div>
+  <div class="facts two">
+    <div><h3>이름 속의 E3</h3><p>THRE3RIC의 가운데 E와 3만 파랗게 칠합니다. 두 글자는 같은 가로줄 셋을 나눠 씁니다.</p></div>
+    <div><h3>색은 셋</h3><p>E3 블루 #1F75FF, 먹색 #0B0A16, 흰색 #FFFFFF. 그라데이션과 금속 효과는 쓰지 않습니다.</p></div>
+  </div>
+  <div class="kinds">
+    <h3>인트로 세 가지</h3><p>작품에 맞춰 골라 씁니다. 그림을 누르면 소리와 함께 재생됩니다.</p>
+    <div class="trio">
+      <div><button class="stage" type="button" aria-label="워드마크 인트로 재생"></button><h3>워드마크</h3><p>E와 3이 부딪혀 이름이 됩니다.</p></div>
+      <div><button class="stage" type="button" aria-label="칸 물결 인트로 재생"></button><h3>칸 물결</h3><p>E 안의 칸이 아래부터 켜집니다.</p></div>
+      <div><button class="stage" type="button" aria-label="세 줄 인트로 재생"></button><h3>세 줄</h3><p>줄 셋이 3을 지나 E로 모입니다.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6000 700" role="img" aria-label="THRE3RIC"><path fill="#FFFFFF" d="M0 0L708 0L693 92L15 92ZM308 116L400 116L400 700L308 700ZM844 0L936 0L936 700L844 700ZM1460 0L1552 0L1552 700L1460 700ZM960 304L1436 304L1436 396L960 396ZM1688 0L1780 0L1780 700L1688 700ZM1797 0L2344 0L2396 52L2396 313L2344 365L1797 365L1797 273L2275 273L2304 244L2304 121L2275 92L1797 92ZM2090 373L2396 700L2282 700L1985 373ZM4220 0L4312 0L4312 700L4220 700ZM4329 0L4876 0L4928 52L4928 313L4876 365L4329 365L4329 273L4807 273L4836 244L4836 121L4807 92L4329 92ZM4622 373L4928 700L4814 700L4517 373ZM5064 0L5156 0L5156 700L5064 700ZM5292 52L5344 0L5384 0L5384 700L5344 700L5292 648ZM5401 0L6000 0L5988 92L5401 92ZM5401 608L5988 608L6000 700L5401 700ZM2532 52L2584 0L2624 0L2624 700L2584 700L2532 648ZM2648 0L3240 0L3225 92L2648 92ZM2648 308L3163 308L3176 350L3163 392L2648 392ZM2648 608L3225 608L3240 700L2648 700ZM4084 648L4032 700L3992 700L3992 0L4032 0L4084 52ZM3968 92L3391 92L3376 0L3968 0ZM3968 392L3453 392L3440 350L3453 308L3968 308ZM3968 700L3376 700L3391 608L3968 608Z"/></svg>
+  <div class="links"><a href="#works">작품</a><a href="#process">개발 과정</a><a href="#logo">로고</a></div></div>
+  <small>© 2026 THRE3RIC STUDIO</small>
+</footer>
+<script id="frames" type="application/json">[[560,"첫째 줄","파란 줄이 화면을 가득 채우며 지나갑니다"],[830,"둘째 줄","먼저 간 줄은 어두워지고 다음 줄이 들어옵니다"],[1200,"셋째 줄","위, 가운데, 아래 순서로 줄 셋이 놓입니다"],[1500,"줄이 모인다","화면 밖에 있던 끝이 보이기 시작합니다"],[1620,"한쪽이 이어진다","오른쪽 끝에 세로 획이 붙습니다"],[1720,"3을 지난다","멈추지 않고 3의 모양을 스쳐 갑니다"],[1800,"획이 건너간다","왼쪽이 이어지고 오른쪽이 열립니다"],[1915,"E","살짝 눌렸다가 제 모양으로 돌아옵니다"],[2700,"머문다","완성된 심볼로 1초 남짓 멈춥니다"],[3500,"걷힌다","줄이 다시 벌어지고 뒤의 화면이 나옵니다"]]</script>
+<script src="thre3ric-splash.global.js?v=608bf82f"></script><script src="thre3ric-splash-symbol.global.js?v=e4c07d35"></script><script src="main.js?v=29229e87"></script>
+</body>
+</html>
