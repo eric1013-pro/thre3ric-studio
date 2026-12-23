@@ -1,0 +1,11 @@
+/* 외워서 접기: 쪽지의 시계와 끝난 뒤의 기록, 책상 위의 살짝 보기 */
+#clock{flex:none;padding:0 8px;font:400 17px/1.5 Jua,sans-serif;font-variant-numeric:tabular-nums;color:var(--soft);background:var(--hollow)}
+#score{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}#score div{flex:1 1 0;min-width:68px;max-width:150px;padding:4px 10px 6px;background:var(--hollow)}#score dt{font-size:14px;white-space:nowrap}#score dd{font-size:20px;white-space:nowrap}
+#glance{display:flex;align-items:center;gap:6px;width:auto;padding:0 15px 0 11px;border-radius:23px;font:400 17px/1 Jua,sans-serif;white-space:nowrap}
+/* 답을 보여 주는 다른 단추는 외워서 접는 동안 치워 둔다 */
+[data-recall=mem]:not([data-view=solid]) #side>:not(#glance),[data-recall=mem]:not([data-view=solid]) #peek{display:none!important}
+.nothing{padding:18px 16px;background:var(--hollow)}.nothing p{margin:0 0 12px}
+#recallbox .flip{margin-top:18px;padding:0 2px}#recallbox .quizcard strong{overflow-wrap:anywhere}
+@media(max-width:620px){#clock{font-size:15px}#score div{padding:3px 8px 5px;min-width:62px}#score dt{font-size:13px}#score dd{font-size:17px}}
+@media(max-height:520px) and (orientation:landscape){#score{margin-top:3px}#score div{display:flex;align-items:center;gap:6px;padding:2px 8px;flex:none}#score dd{font-size:16px}}
+#recalls .row.start{margin:12px 0}

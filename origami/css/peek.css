@@ -1,0 +1,17 @@
+/* 미리 보기: 책상 구석의 작은 창. 자리와 크기는 peek.js가 정한다 */
+#peek{position:absolute;z-index:3;background:var(--fiber),var(--sheet);box-shadow:0 1px 2px var(--shade),0 8px 18px var(--shade);transition:left .22s,top .22s,opacity .15s;animation:peekin .2s ease-out}
+@keyframes peekin{from{opacity:0;transform:scale(.92)}}
+/* 종이를 끄는 동안에는 옅어져서 뒤가 비친다 */
+#board.held~#peek{opacity:.3;pointer-events:none}
+#peek .pane{position:relative;overflow:hidden;background:var(--fiber),var(--pic)}
+#peek canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:zoom-in}#peek.big canvas{cursor:zoom-out}
+#peek p{margin:0;padding:52px 12px 0;font-size:15px;line-height:1.4;text-align:center;color:#1b2a2a;word-break:keep-all}
+#peek .pane button{position:absolute;display:grid;place-items:center;min-width:44px;height:44px;padding:0;color:#1b2a2a}
+#peek .pane svg{width:26px;height:26px;padding:4px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;background:rgba(255,253,247,.9);box-shadow:0 1px 3px var(--shade)}
+#peek .shut{right:0;top:0}#peek .grow{right:0;bottom:0}#peek .pace{left:0;top:0;padding:0 5px!important;font-size:14px}
+#peek .pace{background:linear-gradient(rgba(255,253,247,.9),rgba(255,253,247,.9)) center/calc(100% - 10px) 28px no-repeat}#peek .pace[aria-pressed=true]{color:#fff;background-image:linear-gradient(#1f56b5,#1f56b5)}
+#peek .pace{padding-inline:12px!important}
+#peek .foot{display:flex;height:46px;padding:1px}
+#peek .foot button{flex:1;min-height:44px;padding:0 2px;font-size:15px;white-space:nowrap}#peek .foot [aria-pressed=true]{background:var(--blue);color:#fff}
+#peek .title{flex:1;align-self:center;text-align:center;font:400 17px/1.2 Jua,sans-serif}
+@media(prefers-reduced-motion:reduce){#peek{animation:none}}

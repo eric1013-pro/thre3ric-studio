@@ -1,0 +1,16 @@
+/* 겹 단면: 책상 위의 자르는 선과 손잡이, 옆에서 본 겹의 그림 */
+#knife{position:absolute;inset:0;pointer-events:none}#knife>svg{position:absolute;z-index:2;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round}
+#knife path{stroke:rgba(18,40,46,.72);stroke-width:6.500}#knife path+path{stroke:#f7c23c;stroke-width:3}
+.knob{position:absolute;z-index:4;display:grid;place-items:center;width:46px;height:46px;margin:-23px 0 0 -23px;padding:0;pointer-events:auto;touch-action:none;cursor:grab;font:400 17px/1 Jua,sans-serif;color:#1b2a2a}.knob:active{cursor:grabbing}
+.knob::before{content:"";position:absolute;z-index:-1;inset:7px;border-radius:50%;background:#f7c23c;border:2.500px solid #22383c;box-shadow:0 2px 5px var(--shade)}.knob.k2::before{background:#fffdf7}.knob svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.knob{isolation:isolate}#board.held~#knife,#board.held~#cutbox{opacity:.25}
+#cutbox{position:absolute;z-index:3;display:flex;flex-direction:column;padding:0 6px;background:var(--fiber),var(--sheet);box-shadow:0 1px 2px var(--shade),0 8px 18px var(--shade)}
+#cutbox .bar{display:flex;align-items:center;gap:8px;height:46px;padding-left:6px}#cutbox strong{font:400 18px/1.2 Jua,sans-serif;white-space:nowrap}#cutbox small{margin-right:auto;font-size:16px;white-space:nowrap;color:var(--soft)}
+#cutbox .bar button{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 10px;font-size:15px;background:var(--hollow)}#cutbox .bar button[aria-pressed=true]{background:var(--blue);color:#fff}#cutbox .bar button:last-child{padding:0;margin-right:-4px;background:none}
+#cutbox .bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round}
+#cutbox .sheet{position:relative;flex:1;min-height:0;background:var(--fiber),#dbe9e6}#cutbox .sheet svg{display:block;width:100%;height:100%}
+#cutbox .sheet::before,#cutbox .sheet::after{position:absolute;top:50%;translate:0 -50%;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:400 14px/1 Jua,sans-serif;color:#1b2a2a;background:#f7c23c;border:2px solid #22383c}
+#cutbox .sheet::before{content:"가";left:4px}#cutbox .sheet::after{content:"나";right:4px}
+#cutbox p{height:30px;margin:0;padding:0 6px;font-size:15px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 아주 좁을 때는 제목을 빼고 그림을 남긴다 */
+#cutbox.slim strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#cutbox.slim .bar{gap:3px;padding-left:4px}#cutbox.slim .bar button{padding:0 6px}#cutbox.slim p{padding:0 2px;font-size:14px}

@@ -1,0 +1,13 @@
+/* 연습장: 쪽지의 네 단계와 고르는 창 */
+[data-drill] :is(#bar,#way,#partname){display:none!important}
+/* 권하는 단추는 구석에 붙인다. 어느 구석인지는 practice.js가 빨간 점에서 먼 쪽으로 고른다. 위에서는 둥근 단추들을 비킨다 */
+#offers:has([data-id=try],[data-id=learn]){left:auto;right:10px;top:auto;bottom:10px;transform:none}#offers[data-spot=left]:has([data-id=try],[data-id=learn]){left:10px;right:auto}#offers[data-spot=top]:has([data-id=try],[data-id=learn]){top:10px;bottom:auto;right:66px}
+#practicebox p{word-break:keep-all}
+#stages{display:flex;gap:4px;margin:3px 0 2px;padding:0;list-style:none}#stages[hidden]{display:none}
+#stages li{flex:0 1 auto;min-width:0;padding:1px 9px 2px;font-size:14px;line-height:1.5;white-space:nowrap;color:var(--soft);background:var(--hollow)}
+#stages .on{color:#fff;background:#1a7a44}#stages .now{color:#1b2a2a;background:#f3b230}
+#practices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}#practices section{display:grid;grid-row:span 3;grid-template-rows:subgrid}#practices h3{margin:18px 0 0;font-size:20px}#practices .soft{margin:0 0 8px;line-height:1.45}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio .quizcard{padding:8px 4px 9px;min-width:0}.trio canvas{display:block;width:100%;max-width:96px;aspect-ratio:1;margin:auto}.trio .pic{display:block;width:100%;max-width:96px;aspect-ratio:1}.trio strong{font-size:15px;white-space:nowrap}
+.pips{display:flex;gap:5px;margin-top:4px}.pips i{width:12px;height:12px;background:rgba(27,42,42,.12);box-shadow:inset 0 0 0 1px rgba(27,42,42,.28)}.pips .on{background:#1a7a44;box-shadow:none;clip-path:polygon(0 0,100% 100%,0 100%)}.won .pips .on{clip-path:none}
+@media(max-width:620px){#practices{grid-template-columns:minmax(0,1fr)}#stages li{flex:1 1 auto;padding-inline:3px;text-align:center;font-size:13px}}
+@media(max-height:520px) and (orientation:landscape){#practices h3{margin-top:8px}.trio .quizcard{padding:5px 4px 6px}.trio :is(.pic,canvas){max-width:78px}#stages li{font-size:12px;padding-inline:5px;line-height:1.3}}
