@@ -1,0 +1,134 @@
+/* 홈: 첫 화면(E) → 작품 무대 → 다섯 사업부 → 최근 소식 */
+.is-home .brand { visibility: hidden; opacity: 0; transition: opacity .2s; }
+.is-home main { padding-bottom: 0; }
+.is-home.past .brand { visibility: visible; opacity: 1; }
+
+/* 첫 화면. E는 기운 밑변이 첫 화면이 잘리는 선과 딱 맞게 선다 (조금 내려 두고 잘리는 선이 마저 다듬는다) */
+.hero { --h: max(100svh - var(--top), 580px); position: relative; z-index: 2; height: var(--h); padding: 0 var(--gutter) calc(var(--rise) * .62); background: #000; color: #fff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rise)), 0 100%); display: grid; align-items: center;
+  /* 낮은 화면에서도 E의 꼭대기가 탭에 닿지 않게 */
+  --eh: min(66svh, 41vw, (var(--h) - 10px - (100vw - var(--gutter)) * .24934) / .8387); }
+.hero .say { max-width: 620px; }
+.hero h1 svg { width: min(100%, 580px); height: auto; }
+.hero .say p { margin: 30px 0 32px; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.6; color: #E4E6EE; max-width: 26em; text-wrap: balance; }
+.hero .mark { position: absolute; right: var(--gutter); height: var(--eh); width: auto; max-width: none; bottom: calc((100vw - var(--gutter) - var(--eh) * .647) * .24934 - 8px); }
+
+/* 홈페이지 전용 인트로. t3-wait: E 가 모이는 동안 · t3-open: E 가 앉은 순간부터 페이지가 열린다 (pages/home.mjs 의 첫 스크립트)
+   이름이 E 의 가운데 획처럼 비스듬한 선으로 드러나고, 다음 박자에 첫 화면의 밑변이 E 의 기울기로 열리며 첫 작품이 나온다 */
+.t3-wait body, .t3-open body { overflow-x: hidden; }
+.t3-wait .after, .t3-wait .foot, .t3-wait .hero .mark, .t3-open:not(.t3-seated) .hero .mark { visibility: hidden; }
+.t3-wait .hero { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+.t3-wait .hero h1 { clip-path: polygon(0 0, 0 0, -9% 100%, 0 100%); transform: translateX(-22px); }
+.t3-wait .hero .say p, .t3-wait .hero .row, .t3-wait .top nav { opacity: 0; }
+.t3-wait .hero .say p, .t3-wait .hero .row { transform: translateY(14px); }
+.t3-open .hero { transition: clip-path .72s cubic-bezier(.3, .05, .1, 1) .34s; }
+.t3-open .hero h1 { clip-path: polygon(0 0, 109% 0, 100% 100%, 0 100%); transition: clip-path .56s cubic-bezier(.3, .1, .2, 1), transform .7s cubic-bezier(.2, .3, .1, 1); }
+.t3-open .hero .say p, .t3-open .hero .row, .t3-open .top nav { transition: opacity .4s, transform .6s cubic-bezier(.2, .3, .1, 1); transition-delay: .2s; }
+.t3-open .hero .row { transition-delay: .3s; }
+.t3-open .top nav { transition-delay: .4s; }
+
+/* 작품 무대: 첫 화면의 기운 밑변 바로 아래로 그림이 이어진다 */
+.show { background: #000; margin-top: calc(var(--rise) * -1); scroll-margin-top: calc(var(--rise) * -.62); }
+.show .screen { position: relative; }
+.panel { position: relative; height: calc(var(--rise) + clamp(430px, 43vw, 700px)); background: var(--c); overflow: hidden; }
+.panel[hidden] { display: none; }
+.panel:not([hidden]) .art { animation: come .5s cubic-bezier(.2, .6, .2, 1); }
+.panel:not([hidden]) .plate > * { animation: rise .45s cubic-bezier(.2, .6, .2, 1) backwards; }
+@keyframes come { from { opacity: 0; transform: scale(1.025); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.panel .art.whole { inset: calc(var(--rise) * .62) 4vw 4vw 48vw; width: 48vw; height: auto; bottom: 4vw; }
+.panel .art.symbol { inset: calc(var(--rise) * .5) 0 0 48vw; width: auto; height: auto; }
+.panel .art.symbol svg { width: min(26vw, 380px); height: auto; }
+.pick { padding: 34px var(--gutter) 76px; }
+.pick .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 30px; }
+.pick h2 { font-size: clamp(28px, 2.6vw, 36px); }
+.sift { display: flex; }
+.sift button { min-height: 46px; padding: 0 18px; border: 0; background: #1B1A24; color: #C9CCD8; font-size: 16px; font-weight: 700; }
+.sift button:hover { color: #fff; }
+.sift button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.rail { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--gap); margin-top: 22px; }
+.rail button { position: relative; display: block; padding: 10px 0 0; border: 0; background: none; color: #C9CCD8; text-align: left; }
+.rail button::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.rail button[aria-selected=true]::before { transform: none; }
+.rail button[aria-selected=true], .rail button:hover { color: #fff; }
+.rail button[hidden] { display: none; }
+.thumb { display: block; aspect-ratio: 4 / 3; background: var(--c); overflow: hidden; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at); transition: transform .3s cubic-bezier(.2, .6, .2, 1); }
+.thumb img.whole { object-fit: contain; padding: 6%; }
+.thumb .symbol { display: grid; place-items: center; height: 100%; }
+.thumb .symbol svg { height: 58%; width: auto; }
+.rail button:hover .thumb img { transform: scale(1.05); }
+.nm { display: block; margin-top: 10px; font-size: 16px; line-height: 1.35; font-weight: 700; }
+
+/* 다섯 사업부: 로고의 세 줄처럼 틈을 두고 쌓은 가로줄. 줄마다 그 탭의 분위기를 미리 보여 준다 */
+.ways { background: #fff; color: var(--ink); padding: 96px 0 0; }
+.ways h2, .news h2 { padding: 0 var(--gutter); }
+.bars { display: grid; gap: var(--gap); margin-top: 34px; }
+.way { position: relative; display: grid; align-items: center; min-height: clamp(210px, 19vw, 290px); background: var(--w, var(--ink)); color: var(--t, #fff); text-decoration: none; overflow: hidden; }
+.way .say { position: relative; z-index: 1; display: block; width: 52vw; padding: 30px var(--gutter); }
+.way .word { font-size: clamp(56px, 6vw, 92px); line-height: 1; font-weight: 850; letter-spacing: -.04em; }
+.way .word svg { height: clamp(40px, 4.7vw, 74px); width: auto; max-width: 100%; }
+.way .lede { display: block; margin-top: 20px; font-size: clamp(19px, 1.6vw, 23px); font-weight: 700; line-height: 1.4; }
+.way .list { display: block; margin-top: 4px; line-height: 1.5; }
+.way .art { left: 52vw; width: 48vw; transition: transform .5s cubic-bezier(.2, .6, .2, 1); }
+.way:hover .art { transform: scale(1.03); }
+#way-games { --w: #000; }
+#way-games .art { left: 40vw; width: 60vw; object-position: 60% 66%; }
+#way-arcade { --w: var(--blue); }
+#way-arcade .lede, #way-arcade .list { font-weight: 700; font-size: 19px; }
+#way-arcade .art { object-fit: cover; object-position: 50% 36%; }
+#way-apps { --w: #EEF3FC; --t: var(--ink); }
+#way-apps .pair { display: flex; align-items: center; justify-content: flex-end; gap: var(--gap); padding-right: var(--gutter); }
+#way-apps .pair > * { height: 62%; aspect-ratio: 1; background: #1A1818; width: auto; object-fit: contain; }
+#way-apps .pair img { padding: 14px; }
+#way-apps .pair .symbol { display: grid; place-items: center; background: #fff; }
+#way-apps .pair .symbol svg { height: 56%; width: auto; }
+#way-lab { --w: #A6D7CB; --t: var(--ink); }
+#way-lab .word svg { filter: brightness(0); }
+#way-lab .art { left: 46vw; width: 54vw; object-position: 100% 52%; }
+#way-partners { --w: var(--ink); }
+#way-partners .link { left: auto; right: 6vw; width: 26vw; height: 100%; }
+#way-partners .link svg { width: 100%; height: 100%; max-width: none; }
+
+/* 최근 소식 */
+.news { background: #fff; color: var(--ink); padding: 96px 0 calc(var(--rise) + 60px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.news ul { padding-right: var(--gutter); }
+.news li { border-top: 2px solid var(--ink); }
+.news li:last-child { border-bottom: 2px solid var(--ink); }
+.news a { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 0 20px; padding: 20px 0; text-decoration: none; font-size: 19px; line-height: 1.5; }
+.news time { font-weight: 700; color: #4A4956; }
+.news a span { font-weight: 700; }
+.news a:hover span { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+
+@media (max-width: 860px) {
+  .is-home .brand { display: none; }
+  .hero { --h: min(100svh - var(--top), 1080px); --eh: min(44svh, 78vw, 500px); align-items: center; padding-bottom: calc(var(--eh) + 100vw * .16 + 20px); min-height: 560px; }
+  .hero h1 svg { width: min(100%, 420px); }
+  .hero .say p { margin: 20px 0 22px; }
+  .hero .btn { padding: 0 20px; }
+  .panel { height: auto; background: #000; padding-top: calc(var(--rise) * .55 + 92vw); }
+  .panel .art, .panel .art.whole, .panel .art.symbol { inset: 0 0 auto; width: 100%; height: calc(var(--rise) * .55 + 92vw); background: var(--c); }
+  .panel .art.whole { padding: calc(var(--rise) + 2vw) 8vw 4vw; }
+  .panel .art.symbol { padding-top: calc(var(--rise) * .8); }
+  .panel .art.symbol svg { width: 46vw; }
+  .show { margin-top: calc(var(--rise) * -1); }
+  .pick { padding: 26px 0 60px; }
+  .pick .head { padding: 0 var(--gutter); }
+  .sift { width: 100%; }
+  .sift button { flex: 1 1 auto; padding: 0 8px; }
+  .rail { display: flex; overflow-x: auto; gap: 10px; padding: 0 var(--gutter) 10px; scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail button { flex: 0 0 128px; scroll-snap-align: start; }
+  .ways { padding-top: 68px; }
+  .way { min-height: 0; }
+  .way .say { width: auto; padding: 30px var(--gutter) 24px; }
+  .way .word svg { height: 40px; }
+  .way .art, #way-games .art, #way-lab .art { position: relative; inset: auto; left: 0; width: 100%; height: 50vw; }
+  #way-partners .link { left: 0; right: 0; width: 100%; height: 44vw; }
+  #way-apps .pair { height: 40vw; padding: 0 var(--gutter) 24px; justify-content: flex-start; }
+  #way-apps .pair > * { height: 100%; }
+  .news { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 68px; }
+  .news ul { padding: 0 var(--gutter); }
+  .news a { grid-template-columns: minmax(0, 1fr); padding: 16px 0; }
+}
+/* 눌린 단추가 흰색이라 흰 테두리로는 티가 나지 않는다 */
+.sift button:focus-visible { position: relative; z-index: 1; outline-color: var(--blue); }

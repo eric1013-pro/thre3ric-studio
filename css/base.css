@@ -1,0 +1,116 @@
+/* THRE3RIC STUDIO 새 홈페이지: 모든 페이지가 같이 쓰는 것
+   색은 로고의 세 가지(E3 블루, 먹색, 흰색)와 작품마다의 색만 쓴다. 그라데이션, 빛 번짐, 둥근 모서리는 쓰지 않는다.
+   기운 면은 두 곳뿐이다: 홈 첫 화면의 밑변과 맨 아래 파란 면. 버튼, 카드, 그림, 메뉴는 모두 반듯하다.
+   --rise: E 심볼의 기운 정도. 높이 134.64 / 폭 540 → 화면 폭의 24.934% */
+@font-face { font-family: 'THRE3RIC Block'; src: url('../fonts/THRE3RIC-Block.woff2') format('woff2'); font-display: swap; }
+:root { --blue: #1F75FF; --ink: #0B0A16; --rise: 24.934vw; --gutter: max(5vw, 20px); --gap: 12px; --top: 68px; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--top) + 12px); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 500 18px/1.65 'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; word-break: keep-all; overflow-wrap: break-word; overflow-x: clip; }
+.on-black { --bg: #000; --fg: #fff; --soft: #C9CCD8; --rule: #34333F; color-scheme: dark; }
+.on-ink { --bg: var(--ink); --fg: #fff; --soft: #C9CCD8; --rule: #34333F; color-scheme: dark; }
+.on-blue { --bg: var(--blue); --fg: #fff; --soft: #fff; --rule: #fff; }
+/* 파란 바탕의 작은 흰 글자는 대비가 모자라 맨 위 줄만 검정으로 둔다 */
+.on-blue .top, .on-blue .top .brand, .on-blue .top nav { --bg: #000; background: #000; }
+.on-white { --bg: #fff; --fg: var(--ink); --soft: #4A4956; --rule: #D9DCE6; }
+.on-pale { --bg: #EEF3FC; --fg: var(--ink); --soft: #4A4956; --rule: #C9D3E6; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.15; font-weight: 800; letter-spacing: -.03em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+/* 숨긴 것은 .btn 같은 모양 규칙이 있어도 숨는다 */
+[hidden] { display: none !important; }
+/* 키보드로 고른 자리: 흰 줄과 먹색 줄을 겹쳐 어느 바탕에서나 보인다 */
+:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px var(--ink); }
+.near { display: none; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 20; background: var(--ink); color: #fff; padding: 14px 20px; font-weight: 700; }
+.skip:focus { top: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap); }
+.hid { background: #fff; color: var(--ink); padding: 0 10px; font-weight: 700; }
+.on-white .hid, .on-pale .hid { background: var(--ink); color: #fff; }
+
+/* 버튼: 반듯한 네모. 파란 면 위 흰 글자는 19px 굵게(대비 4.2:1) */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border: 0; background: var(--blue); color: #fff; font-size: 19px; line-height: 1.2; font-weight: 700; text-decoration: none; transition: background .15s, color .15s, box-shadow .15s; }
+.btn:hover { background: #fff; color: var(--ink); }
+.on-white .btn:hover, .on-pale .btn:hover { background: var(--ink); color: #fff; }
+.btn.line { background: transparent; box-shadow: inset 0 0 0 2px currentColor; color: inherit; }
+.btn.white { background: #fff; color: var(--ink); }
+.btn.white:hover { background: #000; color: #fff; }
+.btn.line:hover { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px #fff; }
+.btn.line:focus-visible { box-shadow: inset 0 0 0 2px currentColor, 0 0 0 6px var(--ink); }
+
+/* 맨 위: 로고와 사업부 탭 */
+.top { position: sticky; top: 0; z-index: 5; height: var(--top); padding: 0 var(--gutter); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: block; padding: 12px 0; }
+.brand svg { width: 164px; height: auto; }
+.top nav { display: flex; height: 100%; margin-right: -16px; }
+.top nav a { position: relative; display: flex; align-items: center; padding: 0 16px; font-size: 17px; font-weight: 700; text-decoration: none; }
+.top nav a::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 4px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
+.top nav a:hover::after, .top nav a[aria-current]::after { transform: none; }
+/* 화면 가장자리에 붙은 메뉴는 테두리를 안쪽에 그린다 */
+.top nav a:focus-visible, .sub a:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; box-shadow: none; }
+.on-black .top nav a[aria-current]::after, .on-blue .top nav a[aria-current]::after, .on-ink .top nav a[aria-current]::after { background: var(--blue); }
+
+/* 큰 그림 위에는 단색 판을 깔고 글을 쓴다. 판은 아래 검은 면에 붙어 그림의 한쪽 모서리를 덜어 낸다 */
+.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); }
+.art.whole { object-fit: contain; }
+.art.symbol { display: grid; place-items: center; }
+.plate { position: absolute; left: 0; bottom: 0; z-index: 1; width: min(47vw, 660px); padding: 38px 48px 8px var(--gutter); background: #000; color: #fff; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; font-weight: 600; line-height: 1.5; color: #C9CCD8; }
+.meta b { font-weight: 700; color: #fff; }
+.plate .block { font: 400 clamp(46px, 5.7vw, 92px)/1 'THRE3RIC Block', Pretendard, sans-serif; letter-spacing: 0; margin: 14px 0 0; }
+.plate .kor { font-size: clamp(42px, 5vw, 80px); line-height: 1.08; font-weight: 850; letter-spacing: -.04em; margin: 8px 0 0; }
+.plate .mark-name { margin: 18px 0 6px; }
+.plate .mark-name svg { width: min(100%, 460px); height: auto; }
+.plate .lede { margin: 18px 0 26px; color: #E4E6EE; max-width: 30em; }
+
+/* 미리보기 영상: 그림 위에 겹쳐 두고 돌기 시작하면 보인다 */
+.film { visibility: hidden; object-fit: cover; }
+.film.on { visibility: visible; }
+.hold { position: absolute; right: 0; top: 0; z-index: 2; min-height: 44px; padding: 0 16px; border: 0; background: #000; color: #fff; font-size: 16px; font-weight: 700; }
+.hold:hover { background: #fff; color: #000; }
+
+/* 맨 아래 면이 비스듬히 올라오는 만큼 본문 끝을 비워 둔다 */
+main { padding-bottom: calc(var(--rise) + 60px); }
+
+/* 맨 아래: E의 기울기로 올라가는 파란 면 */
+.foot { position: relative; background: var(--blue); color: #fff; clip-path: polygon(0 var(--rise), 100% 0, 100% 100%, 0 100%); margin-top: calc(var(--rise) * -1); padding: calc(var(--rise) + 24px) var(--gutter) 48px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 36px 60px; align-items: end; }
+.foot .name svg { width: min(100%, 520px); height: auto; }
+.foot nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 19px; font-weight: 700; }
+.foot nav a { padding: 10px 8px; margin: 0 -8px; text-decoration: none; }
+.foot nav a:hover, .foot p a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.foot p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 28px; padding-top: 20px; border-top: 2px solid #fff; font-size: 19px; font-weight: 700; }
+.foot p a { text-decoration: none; padding: 6px 0; }
+.foot small { font-size: 16px; font-weight: 600; color: var(--ink); }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+.top { view-transition-name: t3-top; }
+
+@media (max-width: 860px) {
+  :root { --top: 50px; }
+  .near { display: inline; }
+  .far, .btn.far { display: none; }
+  .art { object-position: var(--atm, var(--at, 50% 50%)); }
+  body { font-size: 17px; }
+  .top { display: contents; }
+  .brand { padding: 16px var(--gutter) 6px; width: fit-content; background: var(--bg); }
+  .brand svg { width: 148px; }
+  .top nav { position: sticky; top: 0; z-index: 5; height: var(--top); margin: 0; padding: 0 calc(var(--gutter) - 8px); background: var(--bg); justify-content: space-between; view-transition-name: t3-top; }
+  .top nav a { padding: 0 8px; font-size: clamp(13px, 3.75vw, 17px); letter-spacing: -.01em; }
+  .top nav a::after { left: 8px; right: 8px; }
+  .plate { position: relative; width: auto; padding: 26px var(--gutter) 8px; }
+  .plate .block { font-size: clamp(44px, 13vw, 84px); }
+  .plate .kor { font-size: clamp(42px, 12vw, 76px); }
+  .plate .lede { margin: 14px 0 22px; }
+  .foot { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-bottom: 36px; }
+  .foot nav { gap: 0 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  @view-transition { navigation: none; }
+}

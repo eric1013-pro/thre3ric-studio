@@ -1,0 +1,27 @@
+/* 방문자 패스 */
+.maker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 5vw; align-items: center; padding: 56px var(--gutter) 60px; }
+.card { position: relative; }
+.card img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); -webkit-touch-callout: default; }
+.card canvas { display: block; height: min(calc(100svh - 230px), 860px); min-height: 480px; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.maker h1 { font-size: clamp(46px, 5vw, 80px); line-height: 1.1; font-weight: 850; letter-spacing: -.045em; }
+.maker h1 + p { margin: 14px 0 34px; font-size: 20px; color: #E4E6EE; }
+.field { margin: 0 0 26px; padding: 0; border: 0; }
+.field > label, .field legend { display: block; margin-bottom: 9px; padding: 0; font-weight: 700; }
+.field input[type=text], .field select { width: 100%; max-width: 460px; height: 58px; padding: 0 16px; border: 2px solid #fff; border-radius: 0; background: #000; color: #fff; font: inherit; font-size: 20px; font-weight: 700; }
+.field input::placeholder { color: #A5A8B6; opacity: 1; }
+.field small { display: block; margin-top: 9px; font-size: 16px; color: #C9CCD8; }
+.dots { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.dots label { position: relative; display: block; cursor: pointer; }
+.dots input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.dots span { display: block; width: 84px; height: 58px; background: var(--c); }
+.dots b { display: block; margin-top: 8px; font-size: 16px; font-weight: 600; color: #C9CCD8; }
+.dots input:checked + span { outline: 4px solid #fff; outline-offset: 4px; }
+.dots input:checked ~ b { color: #fff; font-weight: 700; }
+.dots input:focus-visible + span { outline: 4px dashed #fff; outline-offset: 4px; }
+#told { min-height: 1.7em; margin-top: 14px; font-weight: 700; }
+@media (max-width: 860px) {
+  .maker { grid-template-columns: minmax(0, 1fr); padding: 26px var(--gutter) 40px; }
+  .card canvas { height: 112vw; min-height: 0; }
+  .dots span { width: calc((100vw - 2 * var(--gutter) - 48px) / 5); height: 52px; }
+  .dots b { width: calc((100vw - 2 * var(--gutter) - 48px) / 5); font-size: 14px; line-height: 1.35; }
+}

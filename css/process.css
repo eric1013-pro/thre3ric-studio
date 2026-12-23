@@ -1,0 +1,30 @@
+/* 개발 과정 */
+.board { padding: 0 0 96px; }
+.board .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 14px 5vw; align-items: end; padding: 26px var(--gutter) 28px; border-top: 2px solid var(--ink); }
+.board figcaption { padding: 14px 20px 0 0; line-height: 1.5; }
+.board figcaption b { display: block; font-size: 21px; font-weight: 800; }
+.wide img { width: 100%; }
+.wide figcaption { padding-left: var(--gutter); }
+.steps { list-style: none; margin: 34px 0 0; padding: 0 var(--gutter); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 38px var(--gap); }
+.steps img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #fff; }
+.steps img.whole { object-fit: contain; padding: 0 4%; }
+.shots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gutter); }
+.shots img { width: 100%; }
+.shots figcaption { padding-top: 10px; font-weight: 700; }
+.tale a { display: block; background: var(--ink); color: #fff; padding: 76px var(--gutter) 70px; text-decoration: none; }
+.tale small { font-size: 18px; font-weight: 700; color: #C9CCD8; }
+.tale h2 { margin: 12px 0 20px; font-size: clamp(36px, 5.2vw, 80px); line-height: 1.18; max-width: 13em; text-wrap: balance; }
+.tale p { max-width: 40em; margin-bottom: 30px; font-size: 20px; color: #E4E6EE; }
+.tale a:hover { background: #000; } .tale a:hover .btn { background: var(--blue); color: #fff; }
+@media (max-width: 860px) {
+  .board { padding-bottom: 60px; }
+  .board .head { grid-template-columns: minmax(0, 1fr); padding: 20px var(--gutter) 24px; }
+  .board .head .btn { justify-self: start; }
+  .wide img { height: 62vw; object-fit: cover; object-position: 62% 50%; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 0; }
+  .steps figcaption { padding: 12px var(--gutter) 0; }
+  .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .shots::-webkit-scrollbar { display: none; }
+  .shots li { flex: 0 0 56vw; scroll-snap-align: start; }
+  .tale a { padding: 44px var(--gutter) 46px; }
+}

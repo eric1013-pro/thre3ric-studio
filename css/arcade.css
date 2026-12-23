@@ -1,0 +1,45 @@
+/* ARCADE: 파란 바탕, 도트 글자, 바로 플레이 */
+.on-blue .mast { align-items: center; }
+.dot { font-family: Galmuri11, Pretendard, sans-serif; font-weight: 400; letter-spacing: 0; -webkit-text-stroke: .022em currentColor; }
+.game { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 0 4vw; align-items: center; padding: 0 var(--gutter) 0 0; margin-bottom: 72px; }
+.game:nth-of-type(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); padding: 0 0 0 var(--gutter); }
+.game:nth-of-type(even) .tube { order: 2; }
+.tube { position: relative; aspect-ratio: 16 / 10; background: var(--c); border: solid #000; border-width: 12px 12px 12px 0; overflow: hidden; }
+.game:nth-of-type(even) .tube { border-width: 12px 0 12px 12px; }
+.tube iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; z-index: 3; }
+.press { position: absolute; left: 0; bottom: 0; z-index: 2; }
+.start { display: flex; align-items: center; min-height: 72px; padding: 0 34px 0 30px; border: 0; background: #000; color: #fff; font: 700 24px/1 Galmuri11, Pretendard, sans-serif; text-decoration: none; }
+.start::before { content: ''; width: 20px; height: 24px; margin-right: 16px; background: currentColor; clip-path: polygon(0 0, 20% 0, 20% 12.500%, 40% 12.500%, 40% 25%, 60% 25%, 60% 37.500%, 80% 37.500%, 80% 50%, 100% 50%, 80% 50%, 80% 62.500%, 60% 62.500%, 60% 75%, 40% 75%, 40% 87.500%, 20% 87.500%, 20% 100%, 0 100%); }
+.start:hover { background: #fff; color: #000; }
+.quit { position: absolute; right: 0; top: 0; z-index: 4; min-height: 48px; padding: 0 20px; border: 0; background: #000; color: #fff; font: 700 18px/1 Galmuri11, Pretendard, sans-serif; }
+.quit:hover { background: #fff; color: #000; }
+.game .dot { font-size: clamp(44px, 4.6vw, 77px); line-height: 1.15; }
+.game .lede { margin: 18px 0 26px; font-size: 20px; font-weight: 700; line-height: 1.6; }
+.keys { border-top: 4px solid #fff; margin-bottom: 28px; }
+.keys > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 2px solid #fff; font-size: 19px; font-weight: 700; line-height: 1.45; }
+.keys dt { font-family: Galmuri11, Pretendard, sans-serif; }
+
+
+/* 맨 아래: 검은 띠에 보석 열 개. 파란 바탕과 맨 아래 파란 면을 갈라 준다 */
+.on-blue main { padding-bottom: 0; }
+.chain { background: #000; padding: 72px var(--gutter) calc(var(--rise) + 60px); }
+.chain h2 { font-size: clamp(34px, 3.4vw, 55px); }
+.chain ol { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.chain img { width: 100%; }
+.chain span { display: block; margin-top: 8px; text-align: center; font-weight: 700; }
+
+@media (max-width: 860px) {
+  .on-blue .top .brand { width: auto; }
+  .chain { padding-top: 48px; }
+  .chain ol { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 4px; }
+  .chain span { font-size: 14px; margin-top: 4px; }
+  .game, .game:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); padding: 0; margin-bottom: 56px; }
+  .game:nth-of-type(even) .tube { order: 0; }
+  /* 단추가 그림 속 주인공을 가리지 않게 그림 아래로 내린다 */
+  .tube, .game:nth-of-type(even) .tube { aspect-ratio: auto; border-width: 10px 0 0; background: #000; }
+  .tube .art { position: relative; display: block; height: 92vw; background: var(--c); }
+  .tube .film { position: absolute; inset: 0 0 auto; }
+  .press { position: static; }
+  .game .card { padding: 26px var(--gutter) 0; }
+  .start { width: 100%; min-height: 66px; font-size: 22px; padding: 0 var(--gutter); }
+}

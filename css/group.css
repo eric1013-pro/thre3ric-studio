@@ -1,0 +1,38 @@
+/* 사업부 페이지와 작품 페이지가 같이 쓰는 장면 */
+.mast { padding: 58px var(--gutter) 46px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 60px; }
+.mast .word svg { height: clamp(54px, 9.4vw, 150px); width: auto; max-width: 100%; }
+.mast .word.kor { font-size: clamp(64px, 9vw, 140px); line-height: 1; font-weight: 850; letter-spacing: -.05em; }
+.mast p { font-size: clamp(20px, 1.9vw, 27px); line-height: 1.45; font-weight: 700; }
+.on-pale .mast .word svg { filter: brightness(0); }
+
+.scene { background: #000; color: #fff; margin-bottom: 84px; }
+.scene:last-child { margin-bottom: 0; }
+.scene .screen { position: relative; height: clamp(520px, 50vw, 860px); background: var(--c); overflow: hidden; }
+.scene.flip .plate { left: auto; right: 0; padding: 38px var(--gutter) 8px 48px; }
+.scene .art.whole { left: 48vw; width: 46vw; padding: 3vw 0; }
+.scene.flip .art.whole { left: 6vw; }
+.scene .art.symbol { left: 48vw; width: 52vw; }
+.scene.flip .art.symbol { left: 0; }
+.scene .art.symbol svg { width: min(26vw, 380px); height: auto; }
+
+/* 화면 모음: 틈을 두고 나란히 */
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); padding: var(--gap) 0 0; background: #000; color: #fff; }
+.shots.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shots img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.shots figcaption { padding: 12px 0 0 16px; font-weight: 700; line-height: 1.45; font-size: 17px; }
+.shots li:first-child figcaption { padding-left: var(--gutter); }
+.shots figcaption span { font-weight: 500; color: #C9CCD8; margin-left: 6px; }
+
+@media (max-width: 860px) {
+  .mast { padding: 34px var(--gutter) 28px; }
+  .scene { margin-bottom: 56px; }
+  .scene .screen { height: auto; background: #000; padding-top: 104vw; }
+  .scene .art, .scene .art.whole, .scene.flip .art.whole, .scene .art.symbol, .scene.flip .art.symbol { inset: 0 0 auto; width: 100%; height: 104vw; background: var(--c); }
+  .scene .art.whole { padding: 8vw; }
+  .scene .art.symbol svg { width: 46vw; }
+  .scene .plate, .scene.flip .plate { padding: 26px var(--gutter) 8px; }
+  .shots, .shots.n4 { display: flex; overflow-x: auto; gap: 10px; padding: 22px var(--gutter) 4px; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .shots::-webkit-scrollbar { display: none; }
+  .shots li { flex: 0 0 82vw; scroll-snap-align: start; }
+  .shots figcaption, .shots li:first-child figcaption { padding: 10px 0 0; }
+}
