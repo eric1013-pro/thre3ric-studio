@@ -52,23 +52,26 @@
       let home = null;
       for (let k = out.length - 1; k >= 0 && !home; k--) {
         const g = out[k];
-        if (g.up === f.up) {
+        if (g.up === f.up && g.plate === f.plate) {
           const joins = g.list.map(h => G.near(h.src, f.src) && G.sharedEdge(h.src, f.src)).filter(Boolean);
           if (joins.length) { home = g; g.list.push(f); g.lines.push(...joins); break; }
         }
         if (g.list.some(h => G.near(h.poly, f.poly) && G.overlap(h.poly, f.poly) > 1e-6)) break;    // 사이에 덮인 겹이 있으면 따로 그린다
       }
-      if (!home) out.push({ up: f.up, m: f.m, list: [f], lines: [] });
+      if (!home) out.push({ up: f.up, m: f.m, plate: f.plate, list: [f], lines: [] });
     }
     // 위에 놓인 한 묶음에 완전히 가려진 겹은 그림자를 내지 않는다. 겹마다 쌓이면 가장자리가 검어진다.
     out.forEach((g, i) => {
       const pts = g.list.flatMap(f => f.poly);
-      g.covered = out.slice(i + 1).some(h => pts.every(p => h.list.some(f => G.contains(f.poly, p))));
+      const over = out.slice(i + 1).filter(h => pts.every(p => h.list.some(f => G.contains(f.poly, p))));
+      g.covered = over.length > 0;
+      // 꼭짓점뿐 아니라 넓이까지 모두 덮였으면 칠하지 않아도 된다. 꺾인 묶음은 꼭짓점만 덮고 가운데가 빌 수 있다
+      g.hidden = over.some(h => g.list.every(f => h.list.some(q => f.poly.every(p => G.contains(q.poly, p))) || h.list.reduce((a, q) => a + (G.near(q.poly, f.poly) ? G.overlap(q.poly, f.poly) : 0), 0) > G.area(f.poly) - 1e-7));
     });
     // 뒤집힌 겹과 이어진 변은 접힌 모서리다
     for (const g of out) {
       g.folds = [];
-      for (const f of g.list) for (const h of state) {
+      if (!g.hidden) for (const f of g.list) for (const h of state) {
         const e = h.up !== f.up && G.near(f.src, h.src) && G.sharedEdge(f.src, h.src);
         if (e) g.folds.push(e.map(v => G.apply(f.m, v)));
       }
@@ -111,17 +114,31 @@
     return c;
   }
 
-  // x는 종이 좌표로 맞춰진 캔버스, px는 화면 1픽셀의 종이 길이
-  function draw(x, state, paperId, { px, dpr = 1, shadow = true, rim = 1 } = {}) {
+  // 모든 겹을 한 덩어리로 본 윤곽. 도는 방향이 섞이면 겹친 곳이 비므로 한쪽으로 맞춘다
+  function whole(x, state) {
+    x.beginPath();
+    for (const { poly } of state) {
+      let k = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) k += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+      for (let i = 0; i < poly.length; i++) { const p = poly[k < 0 ? poly.length - 1 - i : i]; i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }
+      x.closePath();
+    }
+  }
+
+  // x는 종이 좌표로 맞춰진 캔버스, px는 화면 1픽셀의 종이 길이.
+  // 넓게 퍼지는 그림자는 겹마다 쌓이면 흰 종이가 잿빛이 되고 느려진다. 그래서 전체 윤곽에 한 번만 두고(one), 겹마다는 가장자리의 짧은 그림자만 낸다
+  function draw(x, state, paperId, { px, dpr = 1, shadow = true, rim = 1, one = true } = {}) {
     const c = get(paperId);
+    if (shadow && one) { x.save(); whole(x, state); x.fillStyle = c.front; x.shadowColor = 'rgba(12,28,34,.26)'; x.shadowBlur = 26 * dpr; x.shadowOffsetX = 3 * dpr; x.shadowOffsetY = 11 * dpr; x.fill(); x.restore(); }
     for (const g of groups(state)) {
+      // 아래에 완전히 묻힌 겹은 테두리만 긋는다. 테두리까지 빼면 바깥선이 가늘어진다
+      if (g.hidden) { x.lineJoin = 'round'; x.lineWidth = px; x.strokeStyle = g.up ? 'rgba(0,0,0,.24)' : 'rgba(70,45,20,.24)'; outline(x, g); continue; }
       const src = g.list.map(f => f.src);
       x.save();
       x.transform(...g.m);
       trace(x, src);
       if (shadow && !g.covered) {
         x.fillStyle = g.up ? c.front : c.back;
-        x.shadowColor = 'rgba(12,28,34,.24)'; x.shadowBlur = 26 * dpr; x.shadowOffsetX = 3 * dpr; x.shadowOffsetY = 11 * dpr; x.fill();
+        if (!one) { x.shadowColor = 'rgba(12,28,34,.24)'; x.shadowBlur = 26 * dpr; x.shadowOffsetX = 3 * dpr; x.shadowOffsetY = 11 * dpr; x.fill(); }
         x.shadowColor = 'rgba(12,22,30,.30)'; x.shadowBlur = 4 * dpr; x.shadowOffsetX = .5 * dpr; x.shadowOffsetY = 1.5 * dpr;
       }
       x.fillStyle = g.up ? c.front : c.back; x.fill();
@@ -231,5 +248,7 @@
     return c;
   }
 
-  root.Ori.paper = { colors, get, texture, draw, decorate, pose, extent, thumb, swatch, skin, sheet, forget: id => skins.delete(id) };
+  // 같은 이름의 색종이가 다른 그림으로 바뀌었을 때. version이 오르면 책상도 다시 그린다
+  let version = 0;
+  root.Ori.paper = { colors, get, texture, draw, decorate, pose, extent, thumb, swatch, skin, sheet, forget(id) { version++; return skins.delete(id); }, get version() { return version; } };
 })(globalThis);

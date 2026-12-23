@@ -1,18 +1,64 @@
 // 전시장: 접은 작품을 종이 풍경에 놓고 한 장의 그림으로 저장한다
+
+// ── 적어 두기. 화면을 모르며 Node에서 시험한다
+// 탭 둘에서 함께 쓸 수 있으므로, 적기 전에 다시 읽어 그 사이에 저쪽에서 바뀐 것을 받아들인다.
+// 옛 앱은 모르는 접기가 든 전시물을 목록에서 지우므로 그런 것은 hall2에 놓인 차례(z)와 함께 둔다
 (root => {
-  const { store, paper: P, ui, app } = root.Ori, { $, el, button, icon, on, toast } = ui;
-  const VIEWS = { sea: '바다', meadow: '들판', night: '밤하늘', spring: '꽃 언덕', snow: '눈밭', table: '책상' };
-  const c = $('scenery'), x = c.getContext('2d'), sprites = new Map();
+  const { store } = root.Ori, VIEWS = { sea: '바다', meadow: '들판', night: '밤하늘', spring: '꽃 언덕', snow: '눈밭', table: '책상' };
   // 새 작품이 차례로 놓이는 자리. 서로 겹치지 않게 벌려 둔다
   const SLOTS = [[.5, .7], [.2, .66], [.8, .66], [.35, .46], [.65, .46], [.5, .24], [.18, .3], [.82, .3], [.35, .86], [.65, .86]];
+  const n = v => Number.isFinite(v), good = i => i && typeof i.u === 'string' && [i.x, i.y, i.s, i.r].every(n) && (i.pat && typeof i.pat === 'string' || store.goodWork(i.work));
+  const listed = k => { const l = store.table(k).items; return Array.isArray(l) ? l.filter(i => i && typeof i === 'object') : []; }, newer = i => !i.pat && !store.old(i.work);
+  // items는 그릴 수 있는 것, spare는 이 앱이 아직 모르는 것. 모르는 것은 보이지 않아도 적을 때 함께 되돌려 놓는다
+  function read() {
+    const a = listed('hall'), b = listed('hall2'), view = store.table('hall').view, seen = new Set(), once = i => !seen.has(i.u) && seen.add(i.u);
+    const late = b.filter(good).filter(once).sort((p, q) => (p.z ?? 0) - (q.z ?? 0)), items = a.filter(good).filter(once);
+    for (const { z, ...i } of late) items.splice(Math.min(n(z) ? z : items.length, items.length), 0, i);
+    return { view: Object.hasOwn(VIEWS, view) ? view : 'sea', items, spare: a.filter(i => !good(i)), spare2: b.filter(i => !good(i)) };
+  }
+  const note = d => ({ view: d.view, was: new Map(d.items.map(i => [i.u, JSON.stringify(i)])) });
+  function open() { const { view, items } = read(), d = { view, items }; d.base = note(d); return d; }
+  // 저쪽에서 바뀐 것을 d에 받아들인다. 이쪽에서 만진 것은 이쪽이 이긴다. 받아들인 것이 있으면 true
+  // base는 마지막으로 읽거나 적은 자료다. 받아들인 것을 base에도 적어 두어야, 그것을 이쪽에서 만진 것으로 잘못 알고 되살리지 않는다
+  function sync(d, now = read()) {
+    const { view, was } = d.base, row = l => l.map(i => i.u).filter(u => was.has(u)), kin = l => { const s = new Set(l.map(i => i.u)); return [...was.keys()].filter(u => s.has(u)).join(); };
+    const moved = l => row(l).join() !== kin(l), follow = !moved(d.items) && moved(now.items);       // 차례를 저쪽만 바꾸었으면 그 차례를 따른다
+    const theirs = new Map(now.items.map(i => [i.u, i])), text = i => JSON.stringify(i), before = text(d.items) + d.view;
+    const mine = d.items.filter(i => theirs.has(i.u) || !was.has(i.u) || was.get(i.u) !== text(i));
+    for (const i of mine) { const t = theirs.get(i.u); if (t && was.get(i.u) === text(i) && text(t) !== text(i)) { for (const k of Object.keys(i)) delete i[k]; Object.assign(i, t); } }
+    const have = new Set(mine.map(i => i.u)); d.items.splice(0, d.items.length, ...mine, ...now.items.filter(i => !have.has(i.u) && !was.has(i.u)));
+    if (follow) { const at = new Map(now.items.map((i, k) => [i.u, k])); d.items.sort((a, b) => (at.get(a.u) ?? 1e9) - (at.get(b.u) ?? 1e9)); }
+    if (d.view === view) d.view = now.view; d.base = note(now); return before !== text(d.items) + d.view;
+  }
+  function keep(d) {
+    const now = read(); sync(d, now); const late = d.items.flatMap((i, z) => newer(i) ? [{ ...i, z }] : []).concat(now.spare2);
+    if ((late.length || store.get('hall2')) && !store.set('hall2', { items: late })) return false;
+    if (!store.set('hall', { view: d.view, items: [...d.items.filter(i => !newer(i)), ...now.spare] })) return false;
+    d.base = note(d); return true;
+  }
+  // 놓을 전시물 하나. 책상의 종이는 되돌리고 더 접을 때 제자리에서 바뀌므로 그 순간의 것을 베낀다. work는 저장된 내 작품이고, 얼굴과 스티커도 함께 간다
+  function exhibit({ pat, work, start = pat?.start, ops = pat?.steps?.map(s => s.op), paper, yaw, pitch }, n) {
+    if (!pat && !ops?.length) return null; const w = work ?? { name: pat?.name ?? '내 종이', start, ops, paper };
+    const what = pat && !pat.mine ? { pat: pat.id } : { work: structuredClone({ name: w.name, start: w.start, ops: w.ops, paper: w.paper, ...(w.stick && { stick: w.stick }), ...(w.look && { look: w.look }) }) }, [x, y] = SLOTS[n % SLOTS.length];
+    return { u: 'p' + Date.now().toString(36) + n, ...what, paper, ...(yaw != null && { yaw: Math.round(yaw), pitch: Math.round(pitch) }), x, y, s: 1, r: 0, m: false };
+  }
+  root.Ori.hang = { VIEWS, open, sync, keep, exhibit, count: () => read().items.length };
+})(globalThis);
+
+// ── 화면
+(root => {
+  if (!root.document) return;
+  const { store, paper: P, ui, app, hang } = root.Ori, { $, el, button, icon, on, toast } = ui, { VIEWS } = hang;
+  const c = $('scenery'), x = c.getContext('2d'), sprites = new Map();
   let D = null, W = 1, H = 1, dpr = 1, backdrop = null, chosen = null, open = false;
 
-  // 저장된 것이 망가졌거나 남이 바꾼 것이어도 그릴 수 있는 것만 남긴다
-  function load() {
-    const d = store.get('hall'), n = v => Number.isFinite(v), good = i => i && typeof i.u === 'string' && [i.x, i.y, i.s, i.r].every(n) && (typeof i.pat === 'string' || store.goodWork(i.work));
-    D = { view: VIEWS[d?.view] ? d.view : 'sea', items: Array.isArray(d?.items) ? d.items.filter(good).slice(0, 40) : [] };
+  // 다른 탭에서 놓거나 뺀 것까지 담는다
+  function load() { if (!D) D = hang.open(); else hang.sync(D); if (chosen && !D.items.includes(chosen)) choose(null); }
+  function keep() {
+    clearTimeout(c.t); c.t = 0; const view = D.view, n = D.items.length, ok = hang.keep(D); if (chosen && !D.items.includes(chosen)) choose(null);
+    if (open && D.view !== view) turn(); else if (D.items.length !== n) paint();
+    if (!ok) toast('이 브라우저에 저장하지 못해, 창을 닫으면 이 배치가 사라져요.'); return ok;
   }
-  const keep = () => store.set('hall', D) || (toast('이 브라우저에 저장하지 못해, 창을 닫으면 이 배치가 사라져요.'), false);
   const model = i => i.pat ? root.Ori.patterns.find(p => p.id === i.pat) : store.toPattern({ id: i.u, ...i.work });
 
   // ── 풍경. 오려 붙인 종이처럼 겹마다 그림자를 둔다
@@ -90,6 +136,8 @@
   const spot = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, hands = new Map(); let grip = null, pinch = null;
   const two = () => { const [a, b] = [...hands.values()]; return { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), a: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
   const size = v => Math.max(.3, Math.min(3, v)), clamp = v => Math.max(0, Math.min(1, v));
+  // 빠르게 끌고 손을 떼면 브라우저가 화면을 미는 줄 알고 다음 누르기 하나를 삼킨다
+  c.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   c.addEventListener('pointerdown', e => {
     if (e.button > 0) return; const p = spot(e); hands.set(e.pointerId, p); try { c.setPointerCapture(e.pointerId); } catch { /* 이미 떨어진 손가락 */ }
     if (hands.size === 2 && chosen) { pinch = { ...two(), s: chosen.s, r: chosen.r }; grip = null; return; }
@@ -120,24 +168,27 @@
   // 전시장이 열린 동안 뒤쪽 화면은 키보드로도 갈 수 없게 한다
   let from = null;
   const behind = v => { for (const e of document.querySelectorAll('header, main, aside, #menu')) e.inert = v; };
-  function enter() { if (!D) load(); if (!open) from = document.activeElement; behind(true); ui.show('hallsave', ui.canSave()); open = true; $('toast').hidden = true; document.body.classList.add('hall'); $('hallbox').hidden = false; for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.k === D.view); resize(); choose(null); $('hallshut').focus({ preventScroll: true }); }
-  function leave() { open = false; document.body.classList.remove('hall'); $('hallbox').hidden = true; behind(false); (from?.isConnected && from !== document.body && from.getClientRects().length ? from : $('more')).focus({ preventScroll: true }); app.board.refresh(); }
+  function enter() { load(); if (!open) from = document.activeElement; behind(true); ui.show('hallsave', ui.canSave()); open = true; $('toast').hidden = true; document.body.classList.add('hall'); $('hallbox').hidden = false; resize(); turn(); choose(null); $('hallshut').focus({ preventScroll: true }); }
+  function leave() { if (c.t) keep(); open = false; document.body.classList.remove('hall'); $('hallbox').hidden = true; behind(false); (from?.isConnected && from !== document.body && from.getClientRects().length ? from : $('more')).focus({ preventScroll: true }); app.board.refresh(); }
   function put({ pat, start, ops, paper, yaw, pitch }) {
-    if (!D) load();
-    if (pat?.mine) { start = pat.start; ops = pat.steps.map(s => s.op); }
-    if (!pat && !ops?.length) return toast('접은 다음에 놓을 수 있어요.');
+    load();
+    const work = pat?.mine ? store.list().find(q => q.id === pat.id) : null, i = hang.exhibit({ pat, work, paper, yaw, pitch, ...(!pat && { start, ops }) }, D.items.length);
+    if (!i) return toast('접은 다음에 놓을 수 있어요.');
     if (D.items.length >= 40) return toast('전시장에는 40개까지 놓을 수 있어요. 안 쓰는 작품을 먼저 빼 주세요.');
-    const w = pat?.mine ? store.list().find(q => q.id === pat.id) : null, n = D.items.length, i = { u: 'p' + Date.now().toString(36) + n, ...(pat && !pat.mine ? { pat: pat.id } : { work: w ? { name: w.name, start: w.start, ops: w.ops, paper: w.paper, ...(w.stick && { stick: w.stick }) } : { name: pat?.name ?? '내 종이', start, ops, paper } }), paper, ...(yaw != null && { yaw: Math.round(yaw), pitch: Math.round(pitch) }), x: SLOTS[n % SLOTS.length][0], y: SLOTS[n % SLOTS.length][1], s: 1, r: 0, m: false };
     D.items.push(i); const kept = keep(); app.tell('hung', D.items.length);
-    if (open) { choose(i); } else if (kept) toast('전시장에 놓았어요.', '보러 가기', () => { enter(); choose(D.items.at(-1)); });
+    if (open) { choose(i); } else if (kept) toast('전시장에 놓았어요.', '보러 가기', () => { enter(); choose(D.items.find(q => q.u === i.u)); });
   }
-  $('views').append(...Object.entries(VIEWS).map(([k, name]) => button(name, () => { D.view = k; for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.k === k); scenery(); change(); }, { data: { k } })));
+  // 풍경을 바꾼다
+  function turn() { for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.k === D.view); scenery(); paint(); }
+  root.addEventListener('storage', e => { if (open && /\.hall2?$/.test(e.key ?? '.hall') && !hands.size) { load(); turn(); } });
+  $('views').append(...Object.entries(VIEWS).map(([k, name]) => button(name, () => { D.view = k; turn(); keep(); }, { data: { k } })));
   on('hall', enter); on('m-hall', enter); on('hallshut', leave);
   on('hang', () => {
     const list = [...app.works(), ...root.Ori.patterns.filter(p => p.kind !== 'base')], done = store.table('done'); list.sort((a, b) => (b.mine ? 2 : done[b.id] ? 1 : 0) - (a.mine ? 2 : done[a.id] ? 1 : 0));
     $('picks').replaceChildren(...list.map(p => el('button', { type: 'button', className: 'card', data: { kind: p.kind ?? 'mine' }, onclick() { $('pickbox').close(); put({ pat: p, paper: p.paper }); } }, ui.lazy(() => P.thumb(p, 120, 104)), el('strong', { textContent: p.name })))); $('pickbox').showModal();
   });
   on('hallsave', async () => { const o = P.sheet(c.width, c.height), g = o.getContext('2d'); paint(g, true); if (await ui.save(await new Promise(ok => o.toBlob(ok, 'image/png')), '종이접기 전시장.png')) app.tell('shot'); });
+  root.addEventListener('pagehide', () => { if (c.t) keep(); });      // 휠로 크기를 바꾼 직후 닫아도 남는다
   root.addEventListener('keydown', e => { if (open && e.key === 'Escape' && !document.querySelector('dialog[open]')) leave(); });
   root.Ori.hall = { put, enter, leave, get data() { if (!D) load(); return D; } };
 })(globalThis);

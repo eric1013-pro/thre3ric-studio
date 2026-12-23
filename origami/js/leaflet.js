@@ -13,7 +13,8 @@
     const b = F.bbox(state); if (op.line) { const [tx, ty] = guide.target(op); b.x0 = Math.min(b.x0, tx); b.x1 = Math.max(b.x1, tx); b.y0 = Math.min(b.y0, ty); b.y1 = Math.max(b.y1, ty); }
     const k = Math.min(w * .84 / (b.x1 - b.x0), h * .84 / (b.y1 - b.y0), Math.min(w, h) * 1.25), c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], px = 1.15 / k;
     x.save(); x.translate(w / 2, h / 2); x.scale(k, k); x.translate(-c[0], -c[1]); P.draw(x, state, paper, { px, dpr: .7, rim: .6 });
-    if (op.line) { M.crease(x, op.line, state, op.dir, px, .9, M.moving(state, op)); M.arrow(x, op, c, px); }
+    // 작은 그림에 선이 여럿이면 굵은 선끼리 엉키므로 가늘게 그린다
+    if (op.line) { const list = M.lines(op, state), thin = list.length > 1 ? px * .62 : px; for (const l of list) M.crease(x, l.line, state, l.kind, thin, .9, l.set, l.over); M.push(x, state, op, thin); M.arrow(x, op, c, list.length > 1 ? px * .75 : px); }
     x.restore();
     if (!op.line) {
       x.save(); x.translate(w * .86, h * .16); x.strokeStyle = '#22272b'; x.fillStyle = '#22272b'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath();

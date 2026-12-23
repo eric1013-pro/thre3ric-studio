@@ -12,12 +12,12 @@
   const SPINE = [[0, slope(0)], [A, slope(A)], [A, slope(A) + 700], [0, HI]], WHOLE = [[A, slope(A)], [Z, 0], [Z, 700], [A, slope(A) + 700]];
   const ARMS = [[[A, slope(A)], [Z, 0], [Z, 210], [A, 298.86]], [[A, 338.86], [506, 258.48], [378, 488.39], [A, 536.86]], [[A, 576.86], [Z, 488], [Z, 700], [A, slope(A) + 700]]];
   const LETTERS = [
-    [0, 'M0 0L708 0L693 92L15 92ZM308 116L400 116L400 700L308 700Z'], [844, 'M844 0L936 0L936 700L844 700ZM1460 0L1552 0L1552 700L1460 700ZM960 304L1436 304L1436 396L960 396Z'],
-    [1688, 'M1688 0L1780 0L1780 700L1688 700ZM1797 0L2344 0L2396 52L2396 313L2344 365L1797 365L1797 273L2275 273L2304 244L2304 121L2275 92L1797 92ZM2090 373L2396 700L2282 700L1985 373Z'],
-    [2532, 'M2532 52L2584 0L2624 0L2624 700L2584 700L2532 648ZM2648 0L3240 0L3225 92L2648 92ZM2648 308L3163 308L3176 350L3163 392L2648 392ZM2648 608L3225 608L3240 700L2648 700Z', 1],
-    [3376, 'M4084 648L4032 700L3992 700L3992 0L4032 0L4084 52ZM3968 92L3391 92L3376 0L3968 0ZM3968 392L3453 392L3440 350L3453 308L3968 308ZM3968 700L3376 700L3391 608L3968 608Z', 1],
-    [4220, 'M4220 0L4312 0L4312 700L4220 700ZM4329 0L4876 0L4928 52L4928 313L4876 365L4329 365L4329 273L4807 273L4836 244L4836 121L4807 92L4329 92ZM4622 373L4928 700L4814 700L4517 373Z'],
-    [5064, 'M5064 0L5156 0L5156 700L5064 700Z'], [5292, 'M5292 52L5344 0L5384 0L5384 700L5344 700L5292 648ZM5401 0L6000 0L5988 92L5401 92ZM5401 608L5988 608L6000 700L5401 700Z']];
+    [0, 'M0 0L708 0L688.11 122L19.89 122ZM293 148L415 148L415 700L293 700Z'], [844, 'M844 0L966 0L966 700L844 700ZM1430 0L1552 0L1552 700L1430 700ZM992 289L1404 289L1404 411L992 411Z'],
+    [1688, 'M1688 0L1810 0L1810 700L1688 700ZM1836 0L2344 0L2396 52L2396 322L2344 374L1836 374L1836 252L2245 252L2274 223L2274 151L2245 122L1836 122ZM2090 383L2396 700L2244.72 700L1950.92 383Z'],
+    [2532, 'M2532 52L2584 0L2654 0L2654 700L2584 700L2532 648ZM2680 0L3240 0L3220.11 122L2680 122ZM2680 289L3163 289L3180.24 350L3163 411L2680 411ZM2680 578L3220.11 578L3240 700L2680 700Z', 1],
+    [3376, 'M4084 648L4032 700L3962 700L3962 0L4032 0L4084 52ZM3936 122L3395.89 122L3376 0L3936 0ZM3936 411L3453 411L3435.76 350L3453 289L3936 289ZM3936 700L3376 700L3395.89 578L3936 578Z', 1],
+    [4220, 'M4220 0L4342 0L4342 700L4220 700ZM4368 0L4876 0L4928 52L4928 322L4876 374L4368 374L4368 252L4777 252L4806 223L4806 151L4777 122L4368 122ZM4622 383L4928 700L4776.72 700L4482.92 383Z'],
+    [5064, 'M5064 0L5186 0L5186 700L5064 700Z'], [5322, 'M5322 52L5374 0L5444 0L5444 700L5374 700L5322 648ZM5470 0L6030 0L6010.11 122L5470 122ZM5470 578L6010.11 578L6030 700L5470 700Z']];
 
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), part = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
   const inOut = k => k * k * k * (k * (k * 6 - 15) + 10), out = k => 1 - (1 - k) ** 3, back = k => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
@@ -61,8 +61,8 @@
     let sheet = null, W = 1, H = 1, dpr = 1, k = 1, cx = 0, cy = 0, wk = 1, wy = 0;
     function size() {
       dpr = Math.min(root.devicePixelRatio || 1, 2); W = root.innerWidth; H = root.innerHeight; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); sheet = null;
-      const wide = Math.min(W * .64, H * .86, 620), low = wide * 700 / 6000;
-      k = Math.min(H * .40 / HI, W * .48 / Z, 420 / HI); wk = wide / 6000;
+      const wide = Math.min(W * .64, H * .86, 620), low = wide * 700 / 6030;
+      k = Math.min(H * .40 / HI, W * .48 / Z, 420 / HI); wk = wide / 6030;
       const tall = HI * k + Math.max(26, H * .055) + low; cx = W / 2; cy = (H - tall) / 2 + HI * k / 2 - H * .01; wy = (H + tall) / 2 - H * .01;
     }
     // 공간의 점을 화면으로. z가 높을수록 크고 조금 위로 보인다
@@ -120,7 +120,7 @@
     function word(t) {
       words.forEach((w, i) => {
         const v = part(t, T.word + i * 48, T.word + i * 48 + 360); if (!v) return;
-        const up = back(v), left = cx + (w.at - 3000) * wk, tilt = rough(w.at, 3) * .022, thick = Math.max(.9, 9 * wk);
+        const up = back(v), left = cx + (w.at - 3015) * wk, tilt = rough(w.at, 3) * .022, thick = Math.max(.9, 9 * wk);
         x.save(); x.translate(left, wy); x.transform(1, 0, (1 - up) * -.5, up, 0, 0); x.scale(wk, wk); x.translate(0, rough(w.at, 7) * 9); x.rotate(tilt); x.translate(-w.at, -700); x.lineJoin = 'round';
         x.globalAlpha = clamp(v * 3); x.shadowColor = `rgba(20,20,40,${.42 * clamp(up)})`; x.shadowBlur = 6 * dpr; x.shadowOffsetX = 2 * dpr; x.shadowOffsetY = 4 * dpr;
         x.strokeStyle = w.blue ? look.core : look.inkrim; x.lineWidth = thick * 2 / wk; x.stroke(w.path); x.shadowColor = 'transparent';

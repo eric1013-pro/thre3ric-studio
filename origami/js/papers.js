@@ -140,6 +140,7 @@
   // 그 면의 바탕색과 무늬. image가 있으면 size 크기로 이어 붙이고, whole이면 종이 한 장에 맞춘다
   function side(id, front) {
     const c = get(id), base = front ? c.front : c.back;
+    if (!front && c.photoBack) return { base, image: c.photoBack, whole: true };      // 앞에서 비쳐 본 자리로 그린 뒷면
     if (!front && !c.both) return { base };
     if (c.photo) return { base, image: c.photo, whole: true };
     if (!c.tile && !c.full) return { base };
@@ -155,14 +156,15 @@
   // 직접 만든 색종이. 사진은 그림 주소(data:)로 저장해 두고 읽어 들인다
   const hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
   const goodCustom = d => !!d && typeof d === 'object' && typeof d.id === 'string' && /^my[a-z0-9]+$/.test(d.id) && hex(d.front) && hex(d.back) &&
-    (d.tile == null || Object.hasOwn(TILE, d.tile)) && (d.ink == null || hex(d.ink)) && (d.photo == null || (typeof d.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.photo)));
+    (d.tile == null || Object.hasOwn(TILE, d.tile)) && (d.ink == null || hex(d.ink)) && ['photo', 'photoBack'].every(k => d[k] == null || (typeof d[k] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d[k])));
+  async function picture(src) {
+    const im = new Image(); im.src = src; await im.decode();
+    const s = sheet(1024), x = s.getContext('2d'), k = Math.max(1024 / im.width, 1024 / im.height);
+    x.drawImage(im, (1024 - im.width * k) / 2, (1024 - im.height * k) / 2, im.width * k, im.height * k); return s;
+  }
   async function add(d) {
     const c = { name: String(d.name ?? '내 색종이').slice(0, 20), front: d.front, back: d.back, group: 'mine', ...(d.tile && { tile: d.tile, ink: d.ink ?? '#ffffff', size: .16 }) };
-    if (d.photo) {
-      const im = new Image(); im.src = d.photo; await im.decode();
-      const s = sheet(1024), x = s.getContext('2d'), k = Math.max(1024 / im.width, 1024 / im.height);
-      x.drawImage(im, (1024 - im.width * k) / 2, (1024 - im.height * k) / 2, im.width * k, im.height * k); c.photo = s;
-    }
+    for (const k of ['photo', 'photoBack']) if (d[k]) c[k] = await picture(d[k]);
     colors[d.id] = c;
   }
 

@@ -22,6 +22,7 @@
     const over = t >= n - .001, k = Math.min(n - 1, Math.floor(t + .001)), say = !n ? '아직 접지 않은 종이예요. 접은 뒤에 다시 와 보세요.' : over ? '다 접은 모습이에요. 끌어서 돌려 보고, 두 손가락이나 휠로 키워 보세요.' : texts[k];
     if ($('say').textContent !== say) $('say').textContent = say;
     $('count').textContent = !n ? '' : over ? `모두 ${n}단계` : `${k + 1} / ${n}단계`;
+    $('time').setAttribute('aria-valuetext', !n ? '접지 않은 종이' : over ? '다 접은 모습' : `${k + 1}단계`);
     $('prev').disabled = t < .001; $('nextstep').disabled = !stage || t >= stage.end() - .001;
   }
 
@@ -30,7 +31,7 @@
     const o = now(), n = o.film.ops.length, at = S.steps ? app.at() : n;
     texts = S.steps ? S.steps.map(s => s.text) : o.film.ops.map(store.describe);
     wide = false; $('spread').setAttribute('aria-pressed', false); $('spin').setAttribute('aria-pressed', stage.spin(false)); stage.spread(1);
-    $('hint').textContent = ''; $('bar').replaceChildren(); $('what').textContent = S.pat?.name ?? S.quiz?.name ?? '내 종이';
+    app.hint(''); $('bar').replaceChildren(); $('what').textContent = S.pat?.name ?? S.quiz?.name ?? '내 종이';
     stage.load(o, at); $('time').max = stage.end() || 1; $('time').disabled = $('play').disabled = !n;
     stage.show(true); if (n && at >= n) stage.play(); moved(stage.time, n); face();
   }
@@ -39,7 +40,7 @@
     if (what === 'view') {
       const v = x === 'solid'; show('stage', v); show('board', !v);
       $('solid').setAttribute('aria-pressed', v); $('solid').querySelector('.long').textContent = v ? '접기로 돌아가기' : '3D로 보기'; $('solid').querySelector('.short').textContent = v ? '접기' : '3D';
-          if (v) { show('shot', ui.canSave()); show('glb', ui.canSave()); app.changed(); enter(); } else { stage?.show(false); app.changed(); }
+      if (v) { show('shot', ui.canSave()); show('glb', ui.canSave()); app.changed(); enter(); app.rescue($('play').disabled ? $('stage') : $('play')); } else { stage?.show(false); app.changed(); }
     } else if (what === 'changed' && S.view === 'solid' && stage) moved(stage.time, stage.end() ? stage.end() - 1 : 0);
     else if (what === 'paper' && S.view === 'solid') stage?.paper(x);
   });
@@ -55,7 +56,10 @@
   on('prev', () => { stage.seek(Math.max(0, Math.ceil(stage.time - .001) - 1)); face(); });
   on('nextstep', () => { stage.play(Math.min(stage.end(), Math.floor(stage.time + .001) + 1)); face(); });
   $('time').oninput = e => { stage.seek(+e.target.value); face(); };
-  on('spin', () => { const v = $('spin').getAttribute('aria-pressed') !== 'true'; $('spin').setAttribute('aria-pressed', stage.spin(v)); });
+  on('spin', () => {
+    const v = $('spin').getAttribute('aria-pressed') !== 'true', turning = stage.spin(v); $('spin').setAttribute('aria-pressed', turning);
+    if (v && !turning) toast('움직임 줄이기를 켜 두어서 돌리지 않아요. 손으로 끌어 돌려 보세요.');
+  });
   on('spread', () => { wide = !wide; stage.spread(wide ? 6 : 1); $('spread').setAttribute('aria-pressed', wide); });
   on('front', () => stage.view());
   const name = () => S.pat?.name ?? '내 종이';
@@ -73,7 +77,7 @@
   app.listen(what => {
     if (what !== 'changed' || !S.steps || !app.done() || S.view === 'solid') return;
     const n = root.Ori.shelf.next(S.pat);
-    $('next').replaceChildren(ui.button('3D로 보기', () => $('solid').click(), { className: 'tab blue' }), ui.button('전시장에 놓기', () => root.Ori.hall.put({ pat: S.pat, paper: S.paper }), { className: 'tab' }), ui.button(`다음: ${n.name}`, () => app.openPattern(n), { className: 'tab' }));
+    $('next').replaceChildren(ui.button('3D로 보기', () => $('solid').click(), { className: 'tab blue' }), ui.button('전시장에 놓기', () => root.Ori.hall.put({ pat: S.pat, paper: S.paper }), { className: 'tab' }), ui.button(`다음: ${n.name}`, () => { app.openPattern(n); app.focusBoard(); }, { className: 'tab' }));
   });
 
   // 전시장에 놓을 그림. 화면의 무대와는 따로 쓰는 작은 무대에서 찍는다

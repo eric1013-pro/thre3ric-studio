@@ -1,6 +1,6 @@
-// 도전: 점선 모양과 똑같아지도록 접기. 서른 문제와 날마다 바뀌는 오늘의 도전
+// 도전: 점선 모양과 똑같아지도록 접기. 늘 있는 문제(어려운 것은 quiz-hard.js)와 날마다 바뀌는 오늘의 도전
 (root => {
-  const { geom: G, fold: F, book, paper: P, store } = root.Ori, { h, v, ray, R, ALL, COLOR, COLORSQ } = book;
+  const { geom: G, fold: F, book, paper: P, store, quizHard: HARD } = root.Ori, { h, v, ray, R, ALL, COLOR, COLORSQ } = book;
   const O = [0, 0], TL = [-.5, -.5], TR = [.5, -.5], BL = [-.5, .5], BR = [.5, .5], T = [0, -R], B = [0, R], L = [-R, 0], Q = [R, 0];
   const WIN = .9;
 
@@ -24,6 +24,9 @@
     ]]
   ];
 
+  // 어려운 묶음은 뒤에 붙인다. 별을 자리(q0-3)로 적어 두므로 앞의 것은 옮기지도 빼지도 않는다
+  const OLD = SETS.length; for (const s of HARD?.SETS ?? []) SETS.push([s.name, s.list]);
+
   // ── 모양 견주기: 작은 격자에 앞면과 뒷면을 다른 색으로 칠해 겹치는 만큼을 센다
   const N = 150;
   let pad;
@@ -36,10 +39,27 @@
     for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] < 128 ? 0 : d[i * 4] > d[i * 4 + 2] ? 1 : 2;
     return out;
   }
+  // 어려운 문제의 견주기: 칸을 더 잘게 나누고 색을 섞지 않고 칠한다. 그래서 미리 재어 둔 통과 점수가 어느 기기에서나 같다
+  const FINE = 240;
+  function cells(state, box, n = FINE) {
+    const k = n / Math.max(box.x1 - box.x0, box.y1 - box.y0), out = new Uint8Array(n * n);
+    for (const f of state) {
+      const P = f.poly.map(([x, y]) => [(x - box.x0) * k - .5, (y - box.y0) * k - .5]), ys = P.map(p => p[1]), end = Math.min(n - 1, Math.floor(Math.max(...ys)));
+      for (let y = Math.max(0, Math.ceil(Math.min(...ys))); y <= end; y++) {
+        let a = Infinity, b = -Infinity;            // 이 가로줄이 조각을 지나는 구간. 조각은 늘 볼록하다
+        for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+          const [x0, y0] = P[j], [x1, y1] = P[i]; if (Math.min(y0, y1) > y || Math.max(y0, y1) < y) continue;
+          for (const x of y0 === y1 ? [x0, x1] : [x0 + (x1 - x0) * (y - y0) / (y1 - y0)]) { if (x < a) a = x; if (x > b) b = x; }
+        }
+        const l = Math.max(0, Math.ceil(a - 1e-9)), r = Math.min(n - 1, Math.floor(b + 1e-9)); if (l <= r) out.fill(f.up ? 1 : 2, y * n + l, y * n + r + 1);
+      }
+    }
+    return out;
+  }
   function score(a, b, tone) { let both = 0, any = 0; for (let i = 0; i < a.length; i++) if (a[i] || b[i]) { any++; if (tone ? a[i] === b[i] : a[i] && b[i]) both++; } return any ? both / any : 0; }
 
   // 지금 접은 모양이 문제와 얼마나 같은가. 견주는 칸 밖으로 튀어나온 종이는 세지 못하므로 따로 본다
-  function grade(state, q) { const b = F.bbox(state), k = score(raster(state, q.box), q.map, q.tone); return Math.max(q.box.x0 - b.x0, q.box.y0 - b.y0, b.x1 - q.box.x1, b.y1 - q.box.y1) > .02 ? Math.min(k, WIN - .02) : k; }
+  function grade(state, q) { const b = F.bbox(state), k = score(q.fine ? cells(state, q.box) : raster(state, q.box), q.map, q.tone); return Math.max(q.box.x0 - b.x0, q.box.y0 - b.y0, b.x1 - q.box.x1, b.y1 - q.box.y1) > .02 ? Math.min(k, q.pass - .02) : k; }
 
   // 겹친 조각들의 바깥 테두리. 변을 서로 만나는 곳에서 자르고, 한쪽만 종이인 토막을 모아 잇는다
   function outline(state) {
@@ -96,30 +116,41 @@
     return best ?? invent(seed + 1, folds);
   }
 
-  const ready = new Map();
+  const ready = new Map(), spot = id => id.slice(1).split('-').map(Number), isHard = id => id[0] === 'q' && spot(id)[0] >= OLD;
   function level(id) {
     if (ready.has(id)) return ready.get(id);
+    if (isHard(id)) return hard(id);
     let name, start, ops, tone, set = null;
     if (id[0] === 'd') { const n = +id.slice(1); ({ start, ops } = invent(n, 3 + n % 3 % 2)); name = '오늘의 도전'; tone = 1; } else {
       const [a, b] = id.slice(1).split('-').map(Number), item = SETS[a][1][b]; set = SETS[a][0]; name = item[0];
       if (typeof item[1] === 'number') { ({ start, ops } = invent(item[1], item[2])); tone = item[3]; } else { const p = book.make({}, item[1], q => { item[2](q); }); start = p.start; ops = p.steps.map(s => s.op); tone = item[3]; }
     }
     const goal = F.run(start, ops), a = F.bbox(F.start(start)), g = F.bbox(goal), box = { x0: Math.min(a.x0, g.x0) - .03, y0: Math.min(a.y0, g.y0) - .03, x1: Math.max(a.x1, g.x1) + .03, y1: Math.max(a.y1, g.y1) + .03 };
-    const q = { id, name, set, start, ops, tone: !!tone, par: ops.filter(o => o.line).length, goal, box, loops: outline(goal), map: raster(goal, box) };
+    const q = { id, name, set, start, ops, tone: !!tone, par: ops.filter(o => o.line).length, given: 0, pass: WIN, goal, box, loops: outline(goal), map: raster(goal, box) };
     ready.set(id, q); return q;
   }
+  // 접어 둔 모양에서 시작하는 문제. 칸은 접는 동안의 모양이 모두 들어오게 잡고, ops의 앞쪽 given개는 미리 접어 둔 것이다
+  function hard(id) {
+    const [a, b] = spot(id), item = SETS[a][1][b], { start, ops, given } = HARD.build(item), states = [F.run(start, ops.slice(0, given))]; for (const o of ops.slice(given)) states.push(F.applyOp(states.at(-1), o));
+    const goal = states.at(-1), l = states.map(F.bbox), box = { x0: Math.min(...l.map(b => b.x0)) - .03, y0: Math.min(...l.map(b => b.y0)) - .03, x1: Math.max(...l.map(b => b.x1)) + .03, y1: Math.max(...l.map(b => b.y1)) + .03 };
+    const q = { id, name: item[0], set: SETS[a][0], base: HARD.BASES[item[1]][0], start, ops, given, tone: true, fine: true, pass: item[3] ?? WIN, par: HARD.folds(item[2]), goal, box, loops: outline(goal), map: cells(goal, box) };
+    ready.set(id, q); return q;
+  }
+  // 정답의 앞쪽 n번까지. 미리 접어 둔 것은 세지 않고 함께 돌려준다
+  function upTo(q, n) { let k = 0, i = q.given ?? 0; while (i < q.ops.length && k < n) if (q.ops[i++].line) k++; return q.ops.slice(0, i); }
   // 이름과 횟수만 필요할 때는 문제를 만들지 않는다
   function info(id) {
     if (id[0] === 'd') return { name: '오늘의 도전', par: 3 + +id.slice(1) % 3 % 2 };
-    const [a, b] = id.slice(1).split('-').map(Number), item = SETS[a][1][b]; return typeof item[1] === 'number' ? { name: item[0], par: item[2] } : level(id);
+    const [a, b] = spot(id), item = SETS[a][1][b]; if (a >= OLD) return { name: item[0], par: HARD.folds(item[2]), base: HARD.BASES[item[1]][0] };
+    return typeof item[1] === 'number' ? { name: item[0], par: item[2] } : level(id);
   }
   const all = () => SETS.flatMap(([, list], a) => list.map((_, b) => `q${a}-${b}`));
   const starsFor = (folds, par, hints) => Math.min(hints ? 2 : 3, folds <= par ? 3 : folds <= par + 2 ? 2 : 1);
-  root.Ori.quiz = { SETS, all, level, info, invent, outline, raster, score, grade, starsFor, WIN };
+  root.Ori.quiz = { SETS, all, level, info, invent, outline, raster, cells, score, grade, upTo, starsFor, WIN };
   if (!root.document?.getElementById('quizbox')) return;
 
   // ── 화면
-  const { ui, app } = root.Ori, { $, el, button, on } = ui, { S } = app;
+  const { ui, app, kinds } = root.Ori, { $, el, button, on } = ui, { S } = app;
   const today = () => { const d = new Date(); return 'd' + (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); };
   const got = () => store.table('stars');
   const badge = n => el('span', { className: 'stars', 'aria-label': `별 ${n}개` }, ...[1, 2, 3].map(k => { const s = ui.icon('star'); if (k <= n) s.classList.add('on'); return s; }));
@@ -127,27 +158,34 @@
   function picture(q, size) {
     const c = P.sheet(size * 2), x = c.getContext('2d'), b = F.bbox(q.goal), k = size * 2 * .8 / Math.max(b.x1 - b.x0, b.y1 - b.y0);
     x.translate(size, size); x.scale(k, k); x.translate(-(b.x0 + b.x1) / 2, -(b.y0 + b.y1) / 2);
-    if (q.tone) P.draw(x, q.goal, plain(S.paper), { px: 1.4 / k, dpr: .7, rim: .5 });
+    if (q.tone) P.draw(x, q.goal, plain(mine()), { px: 1.4 / k, dpr: .7, rim: .5 });
     else { x.beginPath(); for (const l of q.loops) { l.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); } x.fillStyle = '#2b4a4d'; x.fill(); }
     return c;
   }
+  // 도면 접기처럼 제 규칙이 있는 문제는 선이 그려진 종이를 쓴다. 그때는 자유 접기에서 쓰던 색종이로 그리고 접는다
+  const mine = () => S.quiz?.own ? S.free?.paper ?? 'dahong' : S.paper;
   // 앞뒤 색이 같은 종이로는 색 맞추기를 할 수 없다
   const plain = id => { const c = P.get(id), n = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), d = n(c.front).reduce((s, v, i) => s + Math.abs(v - n(c.back)[i]), 0); return d < 90 ? 'dahong' : id; };
 
   function start(id) {
     const l = level(id), path = new Path2D(); for (const loop of l.loops) { loop.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath(); }
     if ($('quizbox').open) $('quizbox').close();
-    app.openQuiz({ ...l, path, hints: 0, won: false, paper: l.tone ? plain(S.paper) : null, say: l.tone ? '점선 모양과 색이 그림과 같아지게 접으세요.' : '점선 모양에 꼭 맞게 접으세요.' });
+    app.openQuiz({ ...l, path, hints: 0, won: false, paper: l.tone ? plain(mine()) : null, say: l.base ? `${l.base}에서 시작해요. 색까지 그림과 똑같이 접으세요.` : l.tone ? '점선 모양과 색이 그림과 같아지게 접으세요.' : '점선 모양에 꼭 맞게 접으세요.' });
+    // 접어 둔 모양에서 시작하는 문제: 되돌리기와 처음부터가 여기서 멈춘다(S.from)
+    if (l.given) { app.load(l.start, l.ops.slice(0, l.given)); S.from = l.given; app.changed(); }
   }
   const label = id => id[0] === 'd' ? '' : String(all().indexOf(id) + 1);
   function meter(k) { $('aim').replaceChildren(picture(S.quiz, 76), el('b', { textContent: `${Math.min(S.quiz.won ? 100 : 99, Math.round(k * 100))}%` })); }
 
   app.listen(what => {
     if (what !== 'changed' || !S.quiz) return;
-    const q = S.quiz, k = grade(app.cur(), q); meter(k);
-    if (q.won || !app.at() || k < WIN) return;
-    const folds = S.ops.filter(o => o.line).length, n = starsFor(folds, q.par, q.hints), was = got();
-    q.won = true; q.say = n === 3 ? '꼭 맞아요! 가장 적게 접었어요.' : q.hints ? '꼭 맞아요! 힌트 없이 다시 하면 별 세 개를 받을 수 있어요.' : `꼭 맞아요! ${q.par}번 만에 접으면 별 세 개를 받아요.`;
+    if (S.quiz.own) return;                                  // 제 규칙이 있는 문제(도면 접기 …)는 그쪽에서 'changed'를 듣고 스스로 채점한다
+    const q = S.quiz, folds = S.ops.slice(q.given).filter(o => o.line).length; if (q.given) $('count').textContent = `접기 ${folds} / ${q.par}번`;
+    const k = grade(app.cur(), q); meter(k);
+    if (q.won || app.at() <= q.given || k < q.pass) return;
+    const n = starsFor(folds, q.par, q.hints), was = got();
+    const well = k >= .985 ? '꼭 맞아요!' : '맞아요!';
+    q.won = true; q.say = `${well} ${n === 3 ? '가장 적게 접었어요.' : q.hints ? '힌트 없이 다시 하면 별 세 개를 받을 수 있어요.' : `${q.par}번 만에 접으면 별 세 개를 받아요.`}`;
     store.set('stars', { ...was, [q.id]: Math.max(was[q.id] ?? 0, n) });
     const list = all(), i = list.indexOf(q.id), next = list[(i + 1) % list.length];
     $('next').replaceChildren(badge(n), button(i < 0 ? '다른 도전' : `다음: ${info(next).name}`, () => i < 0 ? open() : start(next), { className: 'tab blue' }), button('목록', open, { className: 'tab' }));
@@ -156,18 +194,46 @@
 
   on('tip', () => {
     const q = S.quiz; if (!q || q.won || app.board.moving()) return;
+    if (q.own) return q.own.tip?.();
     q.hints = Math.min(q.par, q.hints + 1);
     if (q.hints >= q.par && q.par > 1) q.hints = q.par - 1;
     if (q.par === 1) { app.hint(`${q.start.deg ? '꼭짓점' : '모서리나 변'}을 맞은편에 맞춰 한 번만 접으면 됩니다.`); return; }
-    app.load(q.start, q.ops.slice(0, q.ops.findIndex((_, i, a) => a.slice(0, i + 1).filter(o => o.line).length === q.hints) + 1)); app.changed();
-    app.hint(`처음 ${q.hints}번을 접어 두었어요. 이어서 접어 보세요.`);
+    const ops = upTo(q, q.hints), next = q.ops[ops.length]; app.load(q.start, ops); app.changed();
+    app.hint(`처음 ${q.hints}번을 접어 두었어요. ${next.t === 'flip' ? '이제 뒤집어 보세요.' : next.t === 'fold' ? '이어서 접어 보세요.' : `다음은 ${kinds.name(next)}예요.`}`);
   });
 
+  // ── 목록. 문제가 많으므로 다 푼 묶음은 접어 두고, 맨 위의 단추로 원하는 묶음에 바로 간다
+  const LOOK = '#levelsbox nav{position:sticky;top:-22px;z-index:3;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px 0 0;padding:10px 0 8px;background:var(--fiber),var(--sheet);box-shadow:-22px 0 var(--sheet),22px 0 var(--sheet)}#levelsbox nav button{flex:none}' +
+    '#levelsbox details{scroll-margin-top:66px}#levelsbox summary{display:flex;align-items:center;min-height:48px;cursor:pointer;list-style:none}#levelsbox summary::-webkit-details-marker{display:none}#levelsbox summary::after{content:"";flex:none;width:11px;height:11px;margin:0 8px 6px auto;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}#levelsbox [open]>summary::after{transform:rotate(225deg);margin-bottom:-6px}' +
+    '#levelsbox summary h3{margin:8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}#levelsbox summary small{margin:0}#levelsbox .hard{opacity:1;padding:2px 9px;color:#fff;background:var(--red);font-size:14px}#levelsbox details>.soft{margin:0 0 10px}#levelsbox .quizcard{align-content:start}#levelsbox .quizcard strong{word-break:keep-all;text-align:center}';
+  document.head?.append(el('style', { textContent: LOOK }));
+  const folded = new Map();                                 // 손으로 접거나 편 묶음은 다음에 열 때도 그대로 둔다
+  // 묶음: { id, name, got, all, make() } 그리고 어려운 묶음의 표시(level), 한 줄 설명(say), 처음에 접어 둘지(shut), 볼 때마다 새로 만들지(fresh)
+  function groups() {
+    const s = got(), own = SETS.map(([name, list], a) => {
+      const ids = list.map((_, b) => `q${a}-${b}`), { level, say } = HARD?.SETS[a - OLD] ?? {};
+      return { id: 'q' + a, name, level, say, unit: '별 ', got: ids.reduce((t, id) => t + (s[id] ?? 0), 0), all: ids.length * 3, shut: ids.every(id => s[id]), make: () => el('div', { className: 'quizgrid' }, ...ids.map(id => tile(id, s[id] ?? 0))) };
+    });
+    // 도면 놀이(sheetplay.js)는 나중에 불리고, 없거나 잘못돼도 도전은 열려야 한다
+    try { return [...own, ...(root.Ori.sheetplay?.sections?.() ?? []).map(m => ({ ...m, shut: true, fresh: true }))]; } catch (e) { console.error(e); return own; }
+  }
+  function tile(id, n) {
+    const q = info(id), no = label(id);
+    return el('button', { type: 'button', className: 'quizcard', 'aria-label': `${q.name}, ${q.base ? q.base + '에서 ' : ''}${q.par}번 접기, 별 ${n}개`, onclick: () => start(id) }, ui.lazy(() => picture(level(id), 76)), el('strong', { textContent: no ? `${no}. ${q.name}` : q.name }), el('small', { textContent: `${q.par}번 접기` }), badge(n));
+  }
   function open() {
-    const s = got(), d = today(), tile = id => { const q = info(id), n = s[id] ?? 0; return el('button', { type: 'button', className: 'quizcard', 'aria-label': `${q.name}, ${q.par}번 접기, 별 ${n}개`, onclick: () => start(id) }, ui.lazy(() => picture(level(id), 76)), el('strong', { textContent: label(id) ? `${label(id)}. ${q.name}` : q.name }), el('small', { textContent: `${q.par}번 접기` }), badge(n)); };
-    $('levelsbox').replaceChildren(el('section', { className: 'daily' }, el('h3', { textContent: `${new Date().getMonth() + 1}월 ${new Date().getDate()}일` }), el('div', { className: 'quizgrid' }, tile(d))),
-      ...SETS.map(([name, list], a) => el('section', {}, el('h3', {}, name, el('small', { textContent: `별 ${list.reduce((t, _, b) => t + (s[`q${a}-${b}`] ?? 0), 0)} / ${list.length * 3}` })), el('div', { className: 'quizgrid' }, ...list.map((_, b) => tile(`q${a}-${b}`))))));
+    const d = new Date(), day = today(), list = groups(), here = S.quiz && !S.quiz.own && S.quiz.id[0] === 'q' ? S.quiz.id.split('-')[0] : null, boxes = new Map();
+    for (const g of list) {
+      const body = el('div'), fill = () => { if (!body.childNodes.length) body.append(g.make()); }, on = g.id === here || !(folded.get(g.id) ?? g.shut);
+      const box = el('details', { open: on, ontoggle: () => { if (box.open) fill(); else if (g.fresh) body.replaceChildren(); } },
+        el('summary', { onclick: () => folded.set(g.id, box.open) }, el('h3', {}, g.name, g.level ? el('small', { className: 'hard', textContent: g.level }) : null, el('small', { textContent: `${g.unit ?? ''}${g.got} / ${g.all}` }))), g.say ? el('p', { className: 'soft', textContent: g.say }) : null, body);
+      if (on) fill(); boxes.set(g.id, { box, fill });
+    }
+    const go = id => { const { box, fill } = boxes.get(id); folded.set(id, false); box.open = true; fill(); box.scrollIntoView({ block: 'start' }); box.querySelector('summary')?.focus({ preventScroll: true }); };
+    $('levelsbox').replaceChildren(el('section', { className: 'daily' }, el('h3', { textContent: `${d.getMonth() + 1}월 ${d.getDate()}일` }), el('div', { className: 'quizgrid' }, tile(day, got()[day] ?? 0))),
+      el('nav', { className: 'chips', 'aria-label': '묶음으로 가기' }, ...list.map(g => button(g.name, () => go(g.id)))), ...[...boxes.values()].map(b => b.box));
     if (!$('quizbox').open) $('quizbox').showModal();
+    if (here) boxes.get(here).box.scrollIntoView({ block: 'start' }); else $('quizbox').scrollTop = 0;
   }
   on('quiz', open); on('m-quiz', open);
   root.Ori.quiz.start = start; root.Ori.quiz.open = open;

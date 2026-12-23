@@ -3,15 +3,24 @@
 <head>
 <meta charset="utf-8">
 <title>종이접기 책상</title>
-<meta name="claude:search" content="화면 속 색종이를 손으로 끌어 접는 종이접기 프로그램. 학, 여우, 고래, 로켓, 산타 등 도안 68가지를 한 단계씩 따라 접고 3D로 돌려 본다. 색종이 49종과 직접 만드는 색종이, 모양 맞추기 도전 30문제와 오늘의 도전, 작품을 풍경에 놓는 전시장, 접는 법 한 장, 얼굴 스티커, 배지가 있다. 파란 색종이가 접혀 E3 로고가 되는 THRE3RIC 인트로. Origami simulator, 3D paper folding, crease pattern.">
+<meta name="claude:search" content="화면 속 색종이를 손으로 끌어 접는 종이접기 프로그램. 학, 여우, 고래, 로켓, 산타부터 사슴벌레, 순록, 고추잠자리 같은 장인 도안까지 93가지를 한 단계씩 따라 접고 3D로 돌려 본다. 눌러 접기, 꽃잎 접기, 토끼 귀 접기도 손으로 접는다. 색종이 49종과 직접 만드는 색종이, 모양 맞추기 도전 58문제와 오늘의 도전, 외워서 접기, 도면 놀이, 연습장, 도안 고치기, 움직이는 그림으로 저장, 작품을 풍경에 놓는 전시장, 접는 법 한 장, 얼굴 스티커, 배지가 있다. 파란 색종이가 접혀 E3 로고가 되는 THRE3RIC 인트로. Origami simulator, 3D paper folding, crease pattern.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#a9d8cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#102c33" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=aeec3e0a">
-<script src="js/intro.js?v=cdaf423b"></script>
+<link rel="stylesheet" href="style.css?v=f9433cba">
+<link rel="stylesheet" href="css/peek.css">
+<link rel="stylesheet" href="css/parts.css">
+<link rel="stylesheet" href="css/section.css">
+<link rel="stylesheet" href="css/practice.css">
+<link rel="stylesheet" href="css/recall.css">
+<link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/tree.css">
+<link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/movie.css">
+<script src="js/intro.js?v=2f296ffa"></script>
 <script>if (Ori.intro.wanted()) document.documentElement.classList.add('intro')</script>
 <link rel="icon" href="../favicon.ico">
 </head>
@@ -86,6 +95,7 @@
 </svg>
 <div id="grain" aria-hidden="true"></div>
 
+<a id="skip" href="#board">책상으로 건너뛰기</a>
 <header>
   <h1 aria-label="종이접기"><span>종</span><span>이</span><span>접</span><span>기</span></h1>
   <nav aria-label="주 메뉴">
@@ -100,12 +110,21 @@
 </header>
 
 <div id="menu" hidden>
+  <section data-group="learn" role="group" aria-label="배우기"><h3 aria-hidden="true">배우기</h3>
+  <button type="button" id="unfold"><svg><use href="#i-net"/></svg>펼쳐 보기</button>
+  </section>
+  <section data-group="play" role="group" aria-label="놀기"><h3 aria-hidden="true">놀기</h3>
   <button type="button" id="m-quiz" class="narrow"><svg><use href="#i-target"/></svg>도전</button>
   <button type="button" id="m-hall" class="narrow"><svg><use href="#i-frame"/></svg>전시장</button>
-  <button type="button" id="leaf"><svg><use href="#i-leaf"/></svg>접는 법 한 장</button>
-  <button type="button" id="unfold"><svg><use href="#i-net"/></svg>펼쳐 보기</button>
-  <button type="button" id="code"><svg><use href="#i-swap"/></svg>작품 주고받기</button>
   <button type="button" id="log"><svg><use href="#i-medal"/></svg>기록장</button>
+  </section>
+  <section data-group="make" role="group" aria-label="만들기"><h3 aria-hidden="true">만들기</h3>
+  </section>
+  <section data-group="send" role="group" aria-label="저장하고 보내기"><h3 aria-hidden="true">저장하고 보내기</h3>
+  <button type="button" id="leaf"><svg><use href="#i-leaf"/></svg>접는 법 한 장</button>
+  <button type="button" id="code"><svg><use href="#i-swap"/></svg>작품 주고받기</button>
+  </section>
+  <section data-group="app" role="group" aria-label="앱"><h3 aria-hidden="true">앱</h3>
   <button type="button" id="help"><svg><use href="#i-help"/></svg>기호와 사용법</button>
   <button type="button" id="again-intro"><svg><use href="#i-play"/></svg>인트로 다시 보기</button>
   <label class="flip"><input type="checkbox" id="noise"><span>종이 소리</span></label>
@@ -113,6 +132,7 @@
     <label><input type="radio" name="season" value="summer"><span>여름 바다</span></label><label><input type="radio" name="season" value="spring"><span>봄 언덕</span></label>
     <label><input type="radio" name="season" value="autumn"><span>가을 산</span></label><label><input type="radio" name="season" value="winter"><span>겨울 눈</span></label>
   </fieldset>
+  </section>
 </div>
 
 <aside id="shelfbox" aria-label="도안집">
@@ -137,23 +157,28 @@
     <div id="aim" hidden></div>
   </section>
   <div id="desk">
-    <canvas id="board" aria-label="색종이가 놓인 작업대. 모서리를 끌어 접습니다."></canvas>
+    <canvas id="board" tabindex="0" role="application" aria-label="색종이가 놓인 책상. 모서리를 끌어 접어요. 키보드는 방향키로 고르고 엔터로 잡고 접어요."></canvas>
     <canvas id="stage" tabindex="0" aria-label="접은 종이의 3D 모습. 끌면 돌아가고, 방향키로도 돌릴 수 있습니다." hidden></canvas>
-    <button type="button" id="whole" hidden>원래 크기로</button>
+    <button type="button" id="whole" aria-label="원래 크기로" title="원래 크기로" hidden><canvas width="128" height="128"></canvas></button>
+    <div id="side" role="group" aria-label="보기 도구"></div>
+    <div id="peek" hidden></div>
+    <div id="offers" hidden></div>
+    <p id="spoken" class="unseen" role="status"></p>
     <div id="layers" hidden></div>
   </div>
   <section id="tools" aria-label="도구">
     <div id="reel" class="solid">
       <button type="button" id="play" class="round" aria-label="재생"><svg><use href="#i-play"/></svg></button>
-      <button type="button" id="prev" class="round slim" aria-label="한 단계 앞으로"><svg><use href="#i-prev"/></svg></button>
+      <button type="button" id="prev" class="round slim" aria-label="이전 단계"><svg><use href="#i-prev"/></svg></button>
       <input type="range" id="time" min="0" max="1" step="0.01" value="0" aria-label="접는 과정">
-      <button type="button" id="nextstep" class="round slim" aria-label="한 단계 뒤로"><svg><use href="#i-nextstep"/></svg></button>
+      <button type="button" id="nextstep" class="round slim" aria-label="다음 단계"><svg><use href="#i-nextstep"/></svg></button>
     </div>
     <fieldset id="dirs" class="flat">
       <legend>접는 방향</legend>
       <label><input type="radio" id="dir-front" name="dir" value="front" checked><span>앞으로</span></label>
       <label><input type="radio" id="dir-back" name="dir" value="back"><span>뒤로</span></label>
       <label><input type="radio" id="dir-in" name="dir" value="in"><span>안으로</span></label>
+      <button type="button" id="morekinds" aria-haspopup="dialog"></button>
       <label class="gap"><input type="checkbox" id="only"><span>선만</span></label>
       <label><input type="checkbox" id="both"><span>양쪽 함께</span></label>
     </fieldset>
@@ -165,6 +190,7 @@
       <button type="button" id="flip"><svg><use href="#i-flip"/></svg>뒤집기</button>
       <button type="button" id="turn"><svg><use href="#i-turn"/></svg>돌리기</button>
       <button type="button" id="again"><svg><use href="#i-again"/></svg>처음부터</button>
+      <button type="button" id="dye"><svg><use href="#i-grid"/></svg>색종이</button>
       <button type="button" id="fresh"><svg><use href="#i-new"/></svg>새 종이</button>
     </div>
     <div class="acts solid">
@@ -276,6 +302,21 @@
   <div class="row"><button type="button" class="tab red" data-close>닫기</button></div>
 </dialog>
 
+<dialog id="signbox" aria-labelledby="signname">
+  <h2 class="signhead"><i id="signmark"></i><span id="signname"></span></h2>
+  <canvas id="signpic" width="600" height="440" aria-hidden="true"></canvas>
+  <p id="signsay"></p>
+  <p id="signwhat" class="soft"></p>
+  <div class="row"><button type="button" id="signtry" class="tab">연습하기</button><button type="button" class="tab red" data-close>알겠어요</button></div>
+</dialog>
+
+<dialog id="foldbox" aria-labelledby="foldname">
+  <h2 id="foldname">더 많은 접기</h2>
+  <p class="soft">고르면 잡을 수 있는 점이 밝아져요. 다른 접기를 고를 때까지 그대로 있어요.</p>
+  <ul id="folds"></ul>
+  <div class="row"><button type="button" id="plainfold" class="tab">앞으로 접기로</button><button type="button" class="tab red" data-close>닫기</button></div>
+</dialog>
+
 <dialog id="helpbox" class="big" aria-labelledby="helpname">
   <h2 id="helpname">기호와 사용법</h2>
   <ul class="signs" id="signs"></ul>
@@ -283,46 +324,70 @@
   <ul class="how">
     <li>모서리나 변을 잡고 끌면 접히고, 손을 떼면 그 자리에 눌립니다. 점 가까이 가면 달라붙습니다.</li>
     <li><b>뒤로</b>는 종이 뒤로 넘기고, <b>안으로</b>는 끝을 겹 사이로 밀어 넣습니다. <b>선만</b>은 접었다 폅니다.</li>
+    <li><b>더 많은 접기</b>에서 눌러 접기, 꽃잎 접기처럼 여러 선이 함께 접히는 접기를 고릅니다. 밝은 점을 잡고 끄세요.</li>
     <li><b>양쪽 함께</b>를 켜면 맞은편도 거울처럼 같이 접힙니다.</li>
     <li>두 손가락을 벌리거나 마우스 휠을 굴리면 종이가 커집니다. 빈 곳을 두 번 누르면 원래 크기로 돌아옵니다.</li>
+    <li>작은 단계에서는 종이가 저절로 가까이 옵니다. 왼쪽 위의 작은 그림을 누르면 원래 크기로 보입니다.</li>
     <li>3D 화면에서는 한 손가락으로 돌리고 두 손가락으로 키웁니다.</li>
   </ul>
   <h3 class="keys">키보드</h3>
-  <ul class="how keys"><li><kbd>Ctrl</kbd> <kbd>Z</kbd> 되돌리기, <kbd>Ctrl</kbd> <kbd>Y</kbd> 다시 하기</li><li><kbd>F</kbd> 뒤집기, <kbd>R</kbd> 돌리기, <kbd>D</kbd> 3D로 보기</li><li>3D에서 <kbd>스페이스</kbd> 재생, 방향키로 돌려 보기</li></ul>
+  <ul class="how keys"><li><kbd>Ctrl</kbd> <kbd>Z</kbd> 되돌리기, <kbd>Ctrl</kbd> <kbd>Y</kbd> 다시 하기</li><li>책상에서 방향키로 모서리를 고르고 <kbd>엔터</kbd>로 잡아요. 다시 방향키로 닿을 곳을 고르고 <kbd>엔터</kbd>를 누르면 접혀요. <kbd>Esc</kbd>는 놓기예요.</li><li><kbd>F</kbd> 뒤집기, <kbd>R</kbd> 돌리기, <kbd>D</kbd> 3D로 보기</li><li>3D에서 <kbd>스페이스</kbd> 재생, 방향키로 돌려 보기</li></ul>
   <div class="row"><button type="button" class="tab red" data-close>닫기</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <div id="printout" aria-hidden="true"></div>
 
-<script src="js/geom.js?v=61b3ef3c"></script>
-<script src="js/fold.js?v=1d549268"></script>
-<script src="js/guide.js?v=47e61e65"></script>
-<script src="js/book.js?v=4b51691e"></script>
-<script src="js/patterns.js?v=7d68fade"></script>
-<script src="js/patterns-life.js?v=7496273d"></script>
-<script src="js/patterns-world.js?v=0201ae54"></script>
-<script src="js/snap.js?v=7c75826c"></script>
-<script src="js/store.js?v=e4296f19"></script>
-<script src="js/sound.js?v=09d0a46e"></script>
-<script src="js/papers.js?v=e89bea9b"></script>
-<script src="js/paper.js?v=aeebfc23"></script>
+<script src="js/geom.js?v=7afc5115"></script>
+<script src="js/kinds.js?v=8246830c"></script>
+<script src="js/levels.js?v=0ef2e71c"></script>
+<script src="js/fold.js?v=f0c42862"></script>
+<script src="js/guide.js?v=a3d55ffd"></script>
+<script src="js/book.js?v=9dd1c9f2"></script>
+<script src="js/patterns.js?v=aa9d30bf"></script>
+<script src="js/patterns-life.js?v=73f71e43"></script>
+<script src="js/patterns-world.js?v=419f5385"></script>
+<script src="js/patterns-hard-a.js?v=1aaff331"></script>
+<script src="js/patterns-hard-b.js?v=a27d29de"></script>
+<script src="js/patterns-hard-c.js?v=dcff62fc"></script>
+<script src="js/snap.js?v=17540e85"></script>
+<script src="js/store.js?v=d3d496a3"></script>
+<script src="js/sound.js?v=c9463ffb"></script>
+<script src="js/papers.js?v=f8a1736c"></script>
+<script src="js/paper.js?v=9eb9f41d"></script>
 <script src="js/cp.js?v=dd1d15cc"></script>
-<script src="js/marks.js?v=d4a2f25f"></script>
-<script src="js/solid.js?v=159fb981"></script>
-<script src="js/gl.js?v=8f5e697c"></script>
-<script src="js/stage.js?v=8149b259"></script>
-<script src="js/glb.js?v=7ff11ad1"></script>
-<script src="js/board.js?v=1fb85267"></script>
-<script src="js/ui.js?v=dc3476c1"></script>
-<script src="js/app.js?v=b421fc2a"></script>
-<script src="js/shelf.js?v=5285fd06"></script>
-<script src="js/drawer.js?v=be07ba2e"></script>
-<script src="js/film.js?v=aa9b8af4"></script>
-<script src="js/leaflet.js?v=a971f2dc"></script>
-<script src="js/quiz.js?v=60fbd3db"></script>
-<script src="js/hall.js?v=be9cc953"></script>
-<script src="js/works.js?v=4af86e10"></script>
-<script src="js/log.js?v=a8d137ce"></script>
-<script src="js/boot.js?v=b061a1a1"></script>
+<script src="js/marks.js?v=74a45af5"></script>
+<script src="js/samples.js?v=e05d6b0e"></script>
+<script src="js/solid.js?v=3add813c"></script>
+<script src="js/gl.js?v=de123cfd"></script>
+<script src="js/stage.js?v=1da8335b"></script>
+<script src="js/glb.js?v=efecca7b"></script>
+<script src="js/board.js?v=b1acd2cc"></script>
+<script src="js/ui.js?v=565cc011"></script>
+<script src="js/progress.js?v=cc804ed1"></script>
+<script src="js/app.js?v=dfdbcc94"></script>
+<script src="js/signs.js?v=17e570db"></script>
+<script src="js/shelf.js?v=2622e425"></script>
+<script src="js/drawer.js?v=b328878e"></script>
+<script src="js/film.js?v=34ad9b25"></script>
+<script src="js/leaflet.js?v=2e8133eb"></script>
+<script src="js/quiz-hard.js?v=65a9f98d"></script>
+<script src="js/quiz.js?v=bfe4a80a"></script>
+<script src="js/hall.js?v=f726ec37"></script>
+<script src="js/works.js?v=5c814f65"></script>
+<script src="js/badges.js?v=1a9aac07"></script>
+<script src="js/log.js?v=4e388d40"></script>
+<script src="js/replay.js?v=81294d84"></script>
+<script src="js/peek.js?v=b1a6341a"></script>
+<script src="js/parts.js?v=438b8b4b"></script>
+<script src="js/section.js?v=b794212d"></script>
+<script src="js/drills.js?v=75d79c4d"></script>
+<script src="js/practice.js?v=6cd63164"></script>
+<script src="js/recall.js?v=51ddbc44"></script>
+<script src="js/sheet.js?v=4c9fb59e"></script>
+<script src="js/sheetplay.js?v=f4a9f27f"></script>
+<script src="js/tree.js?v=cfaf32c4"></script>
+<script src="js/editor.js?v=04ff57d4"></script>
+<script src="js/movie.js?v=6869bc12"></script>
+<script src="js/boot.js?v=265c62df"></script>
 </body>
 </html>

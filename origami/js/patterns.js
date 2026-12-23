@@ -70,9 +70,11 @@
       const aim = (from, a) => { const r = a * Math.PI / 180; return [from, [from[0] + Math.cos(r), from[1] + Math.sin(r)]]; };
       birdbase(b);
       const slim = g => pair(b, ray(11.25), K, '왼쪽 변을 가운데 선에 맞춰 접어 다리를 가늘게 하세요.', '오른쪽 변도 가운데 선에 맞추세요.', { group: g });
+      b.part('가는 다리');
       slim('d');
       b.flip('한 번 더 뒤집으세요.', true);
       slim('e');
+      b.part('목, 꼬리, 날개');
       const bend = aim([0, .262], 157), leg = [-.006, .65];
       pair(b, bend, leg, '왼쪽 다리를 겹 사이로 넣어 위로 꺾으세요. 목이 됩니다.', '오른쪽 다리도 똑같이 꺾으세요. 꼬리가 됩니다.', { dir: 'in', group: 'f' });
       const beak = G.reflect(tip, bend), dir = G.sub(beak, [0, .262]), l = Math.hypot(...dir);

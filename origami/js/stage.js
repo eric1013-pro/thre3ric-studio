@@ -46,7 +46,7 @@
     if (!gl) return null;
     const crease = P.sheet(1024), ink = P.sheet(2048, 1024), under = P.sheet(512);
     const cam = { yaw: 0, pitch: 60, zoom: 1 }, aim = { yaw: 0, pitch: 60, zoom: 1 }, fit = { x: 0, y: 0, z: 0, r: 1 };
-    let model = null, time = 0, spread = 1, spin = false, run = null, raf = 0, on = false, shown = null, last = 0, fresh = true, W = 1, H = 1, bare = false;
+    let model = null, time = 0, spread = 1, spin = false, run = null, rate = 1, cycle = null, fits = [], raf = 0, on = false, shown = null, last = 0, fresh = true, W = 1, H = 1, bare = false;
 
     // o: film, paper, open, pose, decor
     function load(o, t = 0) {
@@ -64,7 +64,7 @@
         x.setTransform(512 / (b.x1 - b.x0), 0, 0, 512 / (b.y1 - b.y0), -b.x0 * 512 / (b.x1 - b.x0), -b.y0 * 512 / (b.y1 - b.y0)); P.decorate(x, low, o.paper, true);
         gl.image('under', under); model.low = b;
       }
-      shown = null; run = null; fresh = true; seek(t); view(true);
+      shown = null; run = null; fresh = true; fits = []; seek(t); view(true);
     }
     const end = () => model ? model.n + (model.n ? 1 : 0) : 0;
 
@@ -93,13 +93,16 @@
       return { mesh: g, quad, done, size, mid: size[2] / 2 + (pose.up ?? 0) * a };
     }
 
+    const wanted = f => ({ x: 0, y: 0, z: f.mid, r: Math.max(.22, Math.hypot(...f.size) / 2) });
     function paint(now) {
       if (!model) return;
-      const f = frame(), want = { x: 0, y: 0, z: f.mid, r: Math.max(.34, Math.hypot(...f.size) / 2) }, k = fresh ? 1 : 1 - Math.exp(-(now - last) / 170);
+      const f = frame(), want = wanted(f), k = fresh ? 1 : 1 - Math.exp(-(now - last) / 170);
       for (const c of Object.keys(fit)) fit[c] += (want[c] - fit[c]) * k;
       for (const c of Object.keys(cam)) cam[c] += (aim[c] - cam[c]) * (fresh ? 1 : 1 - Math.exp(-(now - last) / 90));
-      fresh = false; last = now;
-      const yaw = cam.yaw * RAD, pitch = cam.pitch * RAD, wide = Math.min(1, W / H), d = fit.r * 1.04 / Math.sin(FOV / 2) / wide / cam.zoom, at = [fit.x, fit.y, fit.z];
+      fresh = false; last = now; render(f, cam, fit, W / H, bare);
+    }
+    function render(f, cam, fit, ratio, bare) {
+      const yaw = cam.yaw * RAD, pitch = cam.pitch * RAD, wide = Math.min(1, ratio), d = fit.r * 1.04 / Math.sin(FOV / 2) / wide / cam.zoom, at = [fit.x, fit.y, fit.z];
       const eye = [at[0] + Math.sin(yaw) * Math.cos(pitch) * d, at[1] - Math.cos(yaw) * Math.cos(pitch) * d, at[2] + Math.sin(pitch) * d];
       const stood = Math.abs(model.pose?.rx ?? 0) > 45 ? ease(f.done) : 0, sun = gl.unit([-.5, .55 - 1.15 * stood, 1.05]);
       const css = root.getComputedStyle(document.body), rgb = (v, d) => { const m = /^#(..)(..)(..)$/.exec(css.getPropertyValue(v).trim()); return m ? m.slice(1).map(h => parseInt(h, 16) / 255) : d; };
@@ -113,10 +116,11 @@
       const dt = Math.min(60, now - (tick.at ?? now)); tick.at = now;
       if (run) {
         // 한 동작을 접고 잠깐 쉰 뒤 다음 동작으로 간다
-        run.t += dt / run.ms;
+        run.t += dt * rate / run.ms;
         const k = clamp(run.t, 0, 1);
         set(run.from + ease(k) * (run.to - run.from));
-        if (run.t >= 1.28 || (run.t >= 1 && run.to >= run.stop)) run = run.to >= run.stop ? null : hop(run.to, run.stop);
+        if (cycle && run.to >= run.stop) { if (run.t >= 1.45) { set(cycle.from); run = hop(cycle.from, cycle.to); } }      // 되풀이: 끝난 모습을 잠깐 보여 주고 처음으로
+        else if (run.t >= 1.28 || (run.t >= 1 && run.to >= run.stop)) run = run.to >= run.stop ? null : hop(run.to, run.stop);
         if (!run) host.stopped?.();
       }
       if (spin) aim.yaw += dt * .02;
@@ -131,9 +135,15 @@
     // 다 접으면 보기 좋은 각도로 스스로 돌아간다. 직접 돌려 본 뒤에는 그 각도를 지킨다
     let held = false, finale = false;
     function set(t) { time = clamp(t, 0, end()); const last = !!model?.n && time > model.n - .01; if (last !== finale) { finale = last; if (!held) view(); } host.time?.(time, model.n); }
-    function seek(t) { run = null; set(t); wake(900); }
-    function play(stop = end()) { if (!model || !model.n) return; if (time >= stop - 1e-6) set(stop === end() ? 0 : Math.max(0, stop - 1)); run = hop(time, stop); wake(); }
-    function pause() { run = null; wake(900); }
+    function seek(t) { run = cycle = null; set(t); wake(900); }
+    function play(stop = end()) { cycle = null; if (!model || !model.n) return; if (time >= stop - 1e-6) set(stop === end() ? 0 : Math.max(0, stop - 1)); run = hop(time, stop); wake(); }
+    function pause() { run = cycle = null; wake(900); }
+    // from에서 to까지를 멈출 때까지 되풀이한다. 움직임 줄이기에서는 접히는 중간 모습만 보여 준다
+    function loop(from, to = from + 1) {
+      if (!model) return false; to = Math.min(end(), to); if (to - from < 1e-6) return false;
+      if (calm.matches) { seek((from + to) / 2); return false; }
+      cycle = { from, to }; set(from); run = hop(from, to); wake(); return true;
+    }
     function view(now) {
       held = false;
       const flat = model?.pose?.rx;
@@ -164,6 +174,8 @@
     });
     for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(k, e => { hands.delete(e.pointerId); if (hands.size === 2) pinch = gapOf(); if (!hands.size) canvas.classList.remove('held'); });
     canvas.addEventListener('wheel', e => { e.preventDefault(); aim.zoom = clamp(aim.zoom * Math.exp(-e.deltaY * .0012), .5, 5); wake(); }, { passive: false });
+    // 크롬은 빠르게 끌고 뗀 손을 화면 밀기로 보고, 바로 다음에 누른 단추를 그 밀기를 멈추는 데 써 버린다. 끄는 동안 막아 두면 그러지 않는다
+    canvas.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     canvas.addEventListener('dblclick', () => view());
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: ['yaw', 12], ArrowRight: ['yaw', -12], ArrowUp: ['pitch', 9], ArrowDown: ['pitch', -9] }[e.key]; if (!k) return; e.preventDefault(); held = true; aim[k[0]] += k[1]; aim.pitch = clamp(aim.pitch, -88, 88); wake(); });
 
@@ -173,10 +185,19 @@
       if (at) { Object.assign(aim, at); Object.assign(cam, aim); }
       paint(performance.now()); const c = P.sheet(w, h); c.getContext('2d').drawImage(canvas, 0, 0); return c;
     }
+    // 그 순간을 그린 새 캔버스. 화면에 보이던 시간, 각도, 크기는 그대로 돌려놓는다. 모델의 크기가 바뀌어도 화면이 튀지 않게 단계 사이를 부드럽게 잇는다
+    function still(t, { w = 480, h = w, bg = null, floor = false, yaw = aim.yaw, pitch = aim.pitch, zoom = 1 } = {}) {
+      if (!model) return null;
+      const was = { time, w: canvas.width, h: canvas.height }, at = v => { time = clamp(v, 0, end()); return frame(); }, room = i => fits[i] ??= wanted(at(i)), lo = Math.floor(clamp(t, 0, end())), hi = Math.min(end(), lo + 1), k = ease(clamp(t - lo, 0, 1)), a = room(lo), b = room(hi);
+      canvas.width = w; canvas.height = h; render(at(t), { yaw, pitch, zoom }, Object.fromEntries(Object.keys(a).map(c => [c, a[c] + (b[c] - a[c]) * k])), w / h, !floor);
+      const c = P.sheet(w, h), x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); } x.drawImage(canvas, 0, 0);
+      time = was.time; canvas.width = was.w; canvas.height = was.h; if (on) { paint(performance.now()); wake(300); }
+      return c;
+    }
     function shot() { paint(performance.now()); return new Promise(ok => canvas.toBlob(ok, 'image/png')); }
     return {
-      load, seek, play, pause, view, shot, snap, wake, end, cam: aim,
-      show(v) { on = v; if (v) { fresh = true; resize(); wake(300); } else { run = null; if (raf) cancelAnimationFrame(raf); raf = 0; } },
+      load, seek, play, pause, loop, view, shot, snap, frame: still, wake, end, cam: aim, get rate() { return rate; }, set rate(v) { rate = v > 0 ? v : 1; }, get looping() { return !!cycle; }, calm: () => calm.matches,
+      show(v) { on = v; if (v) { fresh = true; resize(); wake(300); } else { run = cycle = null; if (raf) cancelAnimationFrame(raf); raf = 0; } },
       spread(v) { spread = v; wake(600); }, spin(v) { spin = v && !calm.matches; wake(); return spin; }, paper(id) { if (!model) return; model.paper = id; gl.image('skin', P.skin(id)); if (model.decor.length) { inkMap(model.film.states[model.n], model.decor, id, ink); gl.image('ink', ink); } wake(300); },
       get time() { return time; }, get playing() { return !!run; }, get spinning() { return spin; },
       glb: () => root.Ori.glb?.({ ...frame(), paper: model.paper, up: !!model.film.start?.up, crease, ink: time > model.n ? ink : null }), refresh() { wake(300); }

@@ -65,6 +65,7 @@
     }),
     make({ id: 'flybird', name: '날갯짓하는 새', kind: 'bird', level: '어려움', paper: 'jul' }, DIAMOND, b => {
       birdbase(b);
+      b.part('목, 꼬리, 날개');
       const line = ray([0, .22], 162);
       b.pair(line, [-.006, .69], '왼쪽 다리를 겹 사이로 넣어 위로 꺾으세요. 목이 됩니다.', '오른쪽 다리도 똑같이 꺾으세요. 꼬리가 됩니다.', { dir: 'in' });
       const beak = G.reflect(B, line), e = back([0, .22], beak, .15);
@@ -160,11 +161,15 @@
       const seeds = Array.from({ length: 34 }, (_, i) => { const r = Math.sqrt(i / 34) * .135, a = i * 2.39996; return { k: 'dot', c: '#4a2c16', r: .009, pts: [[Math.cos(a) * r, Math.sin(a) * r]] }; });
       return [{ k: 'poly', under: true, c: '#4d8b46', pts: [[-.02, .3], [.02, .3], [.02, 1.02], [-.02, 1.02]] }, { k: 'poly', under: true, c: '#67a95a', pts: [[0, .92], [-.16, .8], [-.28, .56], [-.08, .68]] }, { k: 'poly', under: true, c: '#5a9a50', pts: [[0, .98], [.17, .86], [.3, .62], [.09, .74]] }, { k: 'dot', pts: [[0, 0]], r: .17, c: '#7a4a26' }, ...seeds];
     }),
-    make({ id: 'lotus', name: '연꽃', kind: 'plant', level: '어려움', paper: 'bunhong' }, SQUARE, b => {
+    make({ id: 'lotus', name: '연꽃', kind: 'plant', level: '보통', paper: 'bunhong' }, SQUARE, b => {
+      b.part('방석');
       for (const [y, w] of [[-.5, '위'], [.5, '아래']]) b.pairBring([-.5, y], [0, 0], `왼쪽 ${w} 모서리를 가운데에 맞춰 접으세요.`, `오른쪽 ${w} 모서리도 가운데에 맞추세요.`, { group: 'a' });
       const four = [[[-.5, 0], '왼쪽'], [[.5, 0], '오른쪽'], [[0, -.5], '위쪽'], [[0, .5], '아래쪽']];
+      b.part('더 작은 방석');
       four.forEach(([p, w]) => b.bring(p, [0, 0], `${w} 꼭짓점을 가운데에 한 번 더 맞춰 접으세요.`, { n: ALL, group: 'b' }));
+      b.part('바깥 꽃잎');
       four.forEach(([p, w]) => b.bring(p.map(x => x * .024), p.map(x => x * .72), `${w} 끝을 밖으로 넘겨 꽃잎을 피우세요.`, { n: 1, group: 'c' }));
+      b.part('안쪽 꽃잎');
       for (const [y, w] of [[-1, '위'], [1, '아래']]) b.pairBring([-.012, y * .012], [-.152, y * .152], `그 아래에 있던 왼쪽 ${w} 끝도 살짝 밖으로 넘기세요.`, `오른쪽 ${w} 끝도 밖으로 넘기세요.`, { n: 1, group: 'd' });
       return [{ k: 'dot', pts: [[0, 0]], r: .055, c: '#f3c64a' }, ...Array.from({ length: 7 }, (_, i) => ({ k: 'dot', c: '#b9812a', r: .009, pts: [i ? [Math.cos(i * 1.047) * .032, Math.sin(i * 1.047) * .032] : [0, 0]] }))];
     }),

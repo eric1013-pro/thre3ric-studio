@@ -19,16 +19,18 @@
   root.Ori.stickers = { decor, KIND };
 
   // ── 다듬기
-  const c = $('face'), x = c.getContext('2d'); let work = null, state = null, list = [], chosen = -1, view = null, drag = null;
+  const c = $('face'), x = c.getContext('2d'); let work = null, state = null, face = [], list = [], chosen = -1, view = null, drag = null;
   function paint() {
     const r = c.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(root.devicePixelRatio || 1, 2); c.width = r.width * dpr; c.height = r.height * dpr;
     const b = F.bbox(state), k = Math.min(r.width * .84 / (b.x1 - b.x0), r.height * .84 / (b.y1 - b.y0)); view = { k, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, w: r.width, h: r.height };
-    x.setTransform(k * dpr, 0, 0, k * dpr, c.width / 2 - view.x * k * dpr, c.height / 2 - view.y * k * dpr); P.draw(x, state, work.paper, { px: 1 / k, dpr, rim: .8 }); P.decorate(x, decor(list), work.paper, false);
+    x.setTransform(k * dpr, 0, 0, k * dpr, c.width / 2 - view.x * k * dpr, c.height / 2 - view.y * k * dpr); P.draw(x, state, work.paper, { px: 1 / k, dpr, rim: .8 }); P.decorate(x, [...face, ...decor(list)], work.paper, false);
     const s = list[chosen]; if (s) { const [w, h] = reach(s); x.strokeStyle = '#22272b'; x.lineWidth = 1.6 / k; x.setLineDash([6 / k, 4 / k]); x.strokeRect(s.x - w, s.y - h, w * 2, h * 2); x.setLineDash([]); }
     $('faceacts').querySelectorAll('button').forEach(b => { b.disabled = !s; });
   }
   const reach = s => { const p = KIND[s.k][1]().flatMap(d => d.pts.map(([a, b]) => [Math.abs(a) + (d.r ?? 0), Math.abs(b) + (d.r ?? 0)])); return [Math.max(...p.map(q => q[0])) * s.s + .012, Math.max(...p.map(q => q[1])) * s.s + .012]; };
   const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left - r.width / 2) / view.k + view.x, (e.clientY - r.top - r.height / 2) / view.k + view.y]; };
+  // 빠르게 끌고 손을 떼면 브라우저가 화면을 미는 줄 알고 다음 누르기 하나를 삼킨다
+  c.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   c.addEventListener('pointerdown', e => { const p = at(e), m = 14 / view.k; chosen = list.findLastIndex(s => { const [w, h] = reach(s); return Math.abs(p[0] - s.x) < w + m && Math.abs(p[1] - s.y) < h + m; }); if (chosen >= 0) { const s = list[chosen]; drag = [s.x - p[0], s.y - p[1]]; try { c.setPointerCapture(e.pointerId); } catch { /* 이미 떨어진 손가락 */ } } paint(); });
   c.addEventListener('pointermove', e => {
     if (!drag || chosen < 0) return; const p = at(e), s = list[chosen]; s.x = p[0] + drag[0]; s.y = p[1] + drag[1];
@@ -47,14 +49,17 @@
 
   function edit(id) {
     work = store.list().find(w => w.id === id); if (!work) return;
-    const p = store.toPattern(work); state = F.run(p.start, p.steps.map(s => s.op)); list = (work.stick ?? []).filter(s => Object.hasOwn(KIND, s.k)).map(s => ({ ...s })); chosen = -1; work = { ...work, ops: p.steps.map(s => s.op) };
+    const p = store.toPattern(work); if (!p.steps.length) return toast('접힌 단계가 없는 작품이라 다듬을 수 없어요.');
+    // 접히지 않는 단계가 빠지면 번호가 밀리므로, 번호에 매인 것은 함께 뺀다
+    if (p.steps.length < work.ops.length) work = { ...work, parts: undefined, groups: undefined, look: work.look && { ...work.look, open: undefined } };
+    face = store.toPattern({ ...work, stick: [] }).decor; state = F.run(p.start, p.steps.map(s => s.op)); list = (work.stick ?? []).filter(s => Object.hasOwn(KIND, s.k)).map(s => ({ ...s })); chosen = -1; work = { ...work, ops: p.steps.map(s => s.op) };
     $('ed-name').value = work.name; $('ed-steps').replaceChildren(...p.steps.map((s, i) => el('li', {}, el('input', { className: 'line-in', maxLength: 80, value: s.text, 'aria-label': `${i + 1}단계 설명` }))));
     app.shelf(false); $('editbox').showModal(); paint();
   }
   $('editform').onsubmit = e => {
     e.preventDefault();
     const texts = [...$('ed-steps').querySelectorAll('input')].map((q, i) => q.value.trim() || store.describe(work.ops[i])), name = $('ed-name').value.trim() || work.name;
-    if (!store.change(work.id, { name, ops: work.ops, texts, stick: list })) return toast('저장하지 못했어요. 이 브라우저의 저장 공간을 확인해 주세요.');
+    const { parts, groups, look } = work; if (!store.change(work.id, { name, ops: work.ops, texts, stick: list, parts, groups, look })) return toast('저장하지 못했어요. 이 브라우저의 저장 공간을 확인해 주세요.');
     $('editbox').close(); app.tell('works'); app.tell('edited', list.length);
     if (app.S.pat?.id === work.id) app.openPattern(app.find(work.id), app.at()); toast(`${josa(name, '을', '를')} 다듬었어요.`, '따라 접기', () => app.openPattern(app.find(work.id)));
   };
@@ -65,13 +70,16 @@
     const none = !$('cd-which').options.length; if (none) $('cd-which').append(el('option', { value: '-' }, '아직 작품이 없어요')); $('cd-which').disabled = $('cd-copy').disabled = none; $('cd-text').value = ''; $('cd-oops').textContent = ''; $('codebox').showModal();
   });
   on('cd-copy', async () => {
-    const id = $('cd-which').value, w = id ? store.list().find(q => q.id === id) : { name: '받은 작품', start: app.S.start, ops: app.S.ops, paper: app.S.paper }, code = store.pack(w);
+    const id = $('cd-which').value, w = id ? store.list().find(q => q.id === id) : { name: '받은 작품', start: app.S.start, ops: app.S.ops, paper: app.S.paper }; if (!w) { $('cd-oops').textContent = '다른 창에서 지운 작품이에요. 창을 닫았다가 다시 열어 주세요.'; return; }
+    const code = store.pack(w);
+    if (store.refused(code)) { $('cd-oops').textContent = "이 작품은 단계가 너무 많거나 종이가 너무 두꺼워 코드로 옮길 수 없어요. '사진 저장'이나 '접는 법 한 장'으로 나눠 보세요."; return; }
+    $('cd-oops').textContent = '';
     try { await navigator.clipboard.writeText(code); toast('코드를 복사했어요. 친구에게 붙여 넣어 보내세요.'); } catch { $('cd-text').value = code; $('cd-text').select(); $('cd-oops').textContent = '바로 복사하지 못해 아래 칸에 적어 두었어요. 직접 복사해 주세요.'; }
   });
   on('cd-take', () => {
-    const w = store.unpack($('cd-text').value); if (!w) { $('cd-oops').textContent = '작품 코드가 아니에요. ORI1. 부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요.'; return; }
+    const { work: w, why } = store.judge($('cd-text').value); if (!w) { $('cd-oops').textContent = why === 'heavy' ? '코드는 온전하지만, 단계가 너무 많거나 종이가 너무 두꺼운 작품이라 열지 않았어요. 앱이 멈출 수 있어서예요.' : '작품 코드가 아니에요. ORI1. 부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요.'; return; }
     if (!P.colors[w.paper]) w.paper = 'dahong';
-    const item = store.take(w); if (!item) { $('cd-oops').textContent = '이 브라우저가 저장을 막고 있어 넣지 못했어요.'; return; }
+    const item = store.take(w); if (!item) { $('cd-oops').textContent = '이 브라우저에 저장하지 못해 넣지 못했어요. 저장 공간이 가득 찼거나 저장이 막혀 있을 수 있어요.'; return; }
     $('codebox').close(); app.tell('works'); toast(`${josa(item.name, '을', '를')} 도안집에 넣었어요.`, '따라 접기', () => app.openPattern(app.find(item.id)));
   });
   // ── 펼쳐 보기: 지금까지 접은 자리를 한 장에

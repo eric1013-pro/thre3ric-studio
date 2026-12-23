@@ -35,7 +35,7 @@
       down(b);
       b.pairBring(L, B, '왼쪽 끝을 두 겹 사이로 밀어 넣어 아래 꼭짓점에 맞추세요.', '오른쪽 끝도 겹 사이로 밀어 넣으세요.', { dir: 'in' });
     }),
-    make({ id: 'birdbase', name: '학 기본형', kind: 'base', level: '어려움', paper: 'jaju' }, DIAMOND, b => { root.Ori.book.birdbase(b); }),
+    make({ id: 'birdbase', name: '학 기본형', kind: 'base', level: '보통', paper: 'jaju' }, DIAMOND, b => { root.Ori.book.birdbase(b); }),
 
     make({ id: 'fox', name: '여우', kind: 'animal', level: '쉬움', paper: 'gam' }, DIAMOND, b => {
       up(b); crown(b, -.36); ears(b, .03, 217); b.flip();
