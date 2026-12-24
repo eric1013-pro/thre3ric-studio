@@ -3,6 +3,7 @@
  * THRE3RIC 부팅 스플래시 v2 — 세 줄판
  * E 도 3 도 가로줄 세 개다. 0.57 / 0.90 / 1.27초에 화면을 가득 채우는 세 줄이 휙휙 지나가고,
  * 길게 늘어났다 작아지면서 3 을 스쳐 지나 E 가 된다. 모일 때 제자리보다 살짝 더 눌렸다가 되돌아온다(쫀득함).
+ * 셋째 박자에 세 줄이 한꺼번에 켜지며 E3 블루에서 나온 은은한 그라데이션이 들고, 걷힐 때까지 남는다. E 가 앉은 뒤에는 색이 바뀌지 않는다.
  * 끝에는 E 가 한 번 움츠렸다가 벌어지고, 위아래 두 줄은 오른쪽 · 가운데 줄은 왼쪽으로 엇갈려 걷히며 게임 화면이 드러난다.
  * 소리는 건반만. 341ms 의 고른 박으로 시 · 미 · 솔#, 한 박 쉬고 E3(미)에 앉는다. E3 는 로고의 이름이자 음 이름이다.
  * 이 파일은 tools/build.mjs 가 tools/splash-bars.template.js 로부터 만든다. 고칠 때는 템플릿을 고친다.
@@ -16,13 +17,19 @@
  * 화면은 시각 t 하나로 정해지는 함수로 캔버스에 그린다. 어느 시각에 멈춰도 같은 그림이 나온다.
  */
 const E3 = {"W":540,"H":700,"t":40,"xs":183.6,"y1":210,"y2":448,"xd":378,"dh":34,"skew":14,"lift":134.64}; // 블록 E 치수 (기울이기 전): W H t xs y1 y2 xd dh, skew(도), lift(기울여서 올라간 높이)
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 
-/** sunk · deep · mid 는 지나가는 줄에만 쓰는 파랑 톤온톤. 모두 단색이고, 다 모인 뒤에는 E3 블루(accent) 한 색이다 */
+/** sunk · deep · mid 는 지나가는 줄에만 쓰는 파랑 톤온톤. 너무 어두우면 첫 1초가 번쩍거린다(2.4 까지 #082159 · #0B2F80) */
 const THEMES = {
-  dark: { bg: '#000000', ink: '#FFFFFF', accent: '#1F75FF', sunk: '#082159', deep: '#0B2F80', mid: '#1652D8' },
-  light: { bg: '#FFFFFF', ink: '#0B0A16', accent: '#1F75FF', sunk: '#082159', deep: '#0B2F80', mid: '#1652D8' },
+  dark: { bg: '#000000', ink: '#FFFFFF', accent: '#1F75FF', sunk: '#1246BC', deep: '#1450CF', mid: '#1652D8' },
+  light: { bg: '#FFFFFF', ink: '#0B0A16', accent: '#1F75FF', sunk: '#1246BC', deep: '#1450CF', mid: '#1652D8' },
 };
+/**
+ * 은은한 그라데이션. [자리(0~1), 색, E3 블루보다 밝은 쪽인가]. 가운데는 정확히 E3 블루이고 위는 조금 밝게, 아래는 조금 깊게 간다.
+ * 색은 build.mjs 의 INTRO_TONE 에서 만든다. 멈춘 로고 파일에는 쓰지 않는다
+ */
+const TONE = [[0,"#3D8CFF",true],[0.0625,"#3A8AFF",true],[0.125,"#3687FF",true],[0.1875,"#3284FF",true],[0.25,"#2E81FF",true],[0.3125,"#297DFF",true],[0.375,"#257AFF",true],[0.4375,"#2177FF",true],[0.48,"#1F75FF",true],[0.5,"#1E74FE",false],[0.5625,"#1B71FB",false],[0.625,"#196EF7",false],[0.6875,"#176AF3",false],[0.75,"#1566EE",false],[0.8125,"#1363EA",false],[0.875,"#1260E6",false],[0.9375,"#105DE3",false],[1,"#0F5AE0",false]];
+const TONE_DIR = [-0.42, 0.91]; // 색이 깊어지는 방향(오른쪽, 아래). 빛은 오른쪽 위에서 든다
 
 /** 박자 시각(ms). 앞의 셋은 다른 판과 같은 0.57 / 0.90 / 1.27초, e 는 E 가 되는 순간, out 은 퇴장 시작 */
 const BEAT = { b1: 570, b2: 900, b3: 1270, e: 1915, out: 3470 };
@@ -171,9 +178,46 @@ function drawSymbol(ctx, v) {
   ctx.scale(v.symK, v.symK);
   ctx.beginPath();
   trace(ctx, E_PTS.map(([x, y]) => [x - HX, y - x * TAN + E3.lift - VIEW_H / 2]));
-  ctx.fillStyle = v.th.accent;
+  ctx.fillStyle = dye(ctx, v.th.lit, BEAT.out, v);
   ctx.fill();
   ctx.restore();
+}
+
+/* ---------- 은은한 그라데이션 ----------
+ * 셋째 박자에 켜진 파랑(th.lit)에만 입힌다. 장면은 색을 이름(문자열)으로만 적고, 실제로 칠할 때 그라데이션으로 바꾼다.
+ * 그래야 번짐이 색을 한 가지로 세어 빠르게 그린다. */
+/** 지금 카메라. 퇴장 때는 퇴장의 크기를 따른다 */
+const lens = (t, v) => (t > v.outAt ? { k: exitSize(t - v.outAt, v).k, yc: H / 2 } : camera(Math.min(t, BEAT.out), v));
+/** 지금 입힐 그라데이션 { a, b, c, stops }. a·x + b·y + c 가 0 에서 1 로 가는 쪽으로 깊어진다(x, y 는 기울이기 전 글자의 단위). 단색이면 null */
+function tint(t, v) {
+  // 화면에 이미 있는 단색 E 에 앉을 때(landOn)는 작아지는 동안 단색으로 돌아와, 앉는 순간 이미 같은 색이다
+  const stay = v.land ? 1 - seg(t, 1430, 1890, CALM) : 1;
+  if (stay <= 0) return null;
+  // 셋째 박자에는 환하게 켜지고, 작아지면서 깊이가 생긴다. E 가 앉은 뒤에는 더 바뀌지 않는다
+  const deepen = (v.land ? 0.25 : lerp(0.15, 1, seg(t, 1290, 1860, CALM))) * stay;
+  // 줄이 화면을 채울 때는 화면에, 글자가 되면 글자에 맞춰 색의 폭도 함께 줄어든다
+  let wide = Infinity;
+  if (t > v.outAt) wide = HX + Math.max(0, exitSize(t - v.outAt, v).ext);
+  else if (t >= TIME.gather) {
+    const { l, r } = pose(t, v);
+    wide = Math.max(HX, (l + r) / 2);
+  }
+  const [dx, dy] = TONE_DIR;
+  const reach = Math.abs(dx) * Math.min(wide, Math.max(HX, (0.5 * v.w) / lens(t, v).k)) + (Math.abs(dy) * H) / 2;
+  const [a, b] = [dx / (2 * reach), dy / (2 * reach)];
+  return { a, b, c: 0.5 - (b * H) / 2, stops: TONE.map(([at, color, light]) => [at, mix(v.th.accent, color, light ? stay : deepen)]) };
+}
+/** 칠할 색. 받아 적는 가짜 캔버스에는 이름만 준다 */
+function dye(g, color, t, v) {
+  const look = color === v.th.lit && color !== v.th.accent && !g.layers ? tint(t, v) : null;
+  if (!look) return color;
+  // 기울인 뒤의 좌표(x, y - x·TAN - yc)로 옮긴다
+  const [gx, gy] = [look.a + look.b * TAN, look.b];
+  const n = gx * gx + gy * gy;
+  const from = -(look.c + look.b * lens(t, v).yc) / n;
+  const fill = g.createLinearGradient(from * gx, from * gy, from * gx + gx / n, from * gy + gy / n);
+  for (const [at, c] of look.stops) fill.addColorStop(at, c);
+  return fill;
 }
 
 /* ---------- 장면 1: 세 줄이 지나간다 ---------- */
@@ -197,7 +241,7 @@ function drawBars(ctx, t, v) {
   const { k, yc } = camera(t, v);
   const half = (0.5 * v.w) / k + 210;
   const paint = (color, piece) => {
-    ctx.fillStyle = color;
+    ctx.fillStyle = dye(ctx, color, t, v);
     drawPieces(ctx, v, k, [piece], yc);
   };
   /** 화면을 가로지르는 비스듬한 선 */
@@ -212,8 +256,8 @@ function drawBars(ctx, t, v) {
     paint(ahead, cutBar(bar, c, lean)[1 - back]);
   };
   const lines = [
-    { dir: 1, head: [b1 - 120, b1 + 125], trail: [b1 - 125, b1 + 345], wash: [b3 + 5, b3 + 185], own: mix(mix(th.mid, th.deep, seg(t, b1, b2 + 220, STRIDE)), th.sunk, seg(t, b2 + 40, b3, STRIDE)) },
-    { dir: -1, head: [b2 - 120, b2 + 125], trail: [b2 - 60, b2 + 262], wash: [b3 - 60, b3 + 115], own: mix(mix(th.accent, th.mid, 0.55 + 0.45 * seg(t, b2, b3, STRIDE)), th.deep, 0.55 * seg(t, b2 + 60, b3, STRIDE)) },
+    { dir: 1, head: [b1 - 120, b1 + 125], trail: [b1 - 125, b1 + 345], wash: [b3 - 45, b3 + 100], own: mix(mix(th.mid, th.deep, seg(t, b1, b2 + 220, STRIDE)), th.sunk, seg(t, b2 + 40, b3, STRIDE)) },
+    { dir: -1, head: [b2 - 120, b2 + 125], trail: [b2 - 60, b2 + 262], wash: [b3 - 75, b3 + 70], own: mix(mix(th.accent, th.mid, 0.55 + 0.45 * seg(t, b2, b3, STRIDE)), th.deep, 0.55 * seg(t, b2 + 60, b3, STRIDE)) },
     { dir: 1, head: [b3 - 120, b3 + 105] },
   ];
   lines.forEach(({ dir, head, trail, wash, own }, i) => {
@@ -221,10 +265,10 @@ function drawBars(ctx, t, v) {
     if (front.p <= 0) return undefined;
     const whole = longBar(i, half + 300 - HX);
     const bar = front.p >= 1 ? whole : cutBar(whole, front.c, front.lean)[dir > 0 ? 0 : 1];
-    if (!trail) return paint(th.accent, bar);
+    if (!trail) return paint(th.lit, bar);
     const over = edge(wash, -dir, RUSH);
-    if (over.p >= 1) return paint(th.accent, bar);
-    if (over.p > 0) return twoTone(bar, over, dir, own, th.accent);
+    if (over.p >= 1) return paint(th.lit, bar);
+    if (over.p > 0) return twoTone(bar, over, dir, own, th.lit);
     const tail = edge(trail, dir, TRAIL);
     if (tail.p >= 1) return paint(own, bar);
     if (tail.p <= 0) return paint(th.accent, bar);
@@ -294,7 +338,7 @@ function drawScene(ctx, t, v) {
   if (t < TIME.gather) return drawBars(ctx, t, v);
   if (t >= BEAT.out) return drawSymbol(ctx, v);
   const { k, yc } = camera(t, v);
-  ctx.fillStyle = v.th.accent;
+  ctx.fillStyle = dye(ctx, v.th.lit, t, v);
   return drawPieces(ctx, v, k, t >= TIME.settled ? LETTER_E : gathering(t, v), yc);
 }
 
@@ -346,7 +390,7 @@ function drawExit(ctx, ms, v) {
     return [[cut(l0, x(a)), a], [cut(r0, x(a)), a], [cut(r1, x(b)), b], [cut(l1, x(b)), b]];
   });
   if (t < 330) blue.push(rect(-HX - ext, -HX - ext + xs));
-  ctx.fillStyle = v.th.accent;
+  ctx.fillStyle = dye(ctx, v.th.lit, v.outAt + ms, v);
   drawPieces(ctx, v, k, blue);
 }
 
@@ -607,7 +651,20 @@ function blurrer(ctx, v) {
       mask.setTransform(1, 0, 0, 1, 0, 0);
       mask.globalAlpha = 1;
       mask.globalCompositeOperation = 'source-in';
-      mask.fillStyle = color || '#000';
+      const fill = dye(mask, color || '#000', t, v);
+      if (typeof fill !== 'string') {
+        // 그라데이션은 글자와 같은 카메라로 본다
+        const { k } = lens(t, v);
+        const far = (v.w + v.h) / k;
+        mask.setTransform(scale);
+        mask.translate(v.cx, v.cy);
+        mask.scale(k, k);
+        mask.fillStyle = fill;
+        mask.fillRect(-far, -far, 2 * far, 2 * far);
+        mask.setTransform(1, 0, 0, 1, 0, 0);
+        return;
+      }
+      mask.fillStyle = fill;
       mask.fillRect(0, 0, main.width, main.height);
     };
     const colors = [...new Set(shots.flat().map((l) => l.color))];
@@ -836,6 +893,8 @@ function playThre3ricSplash(opts = {}) {
   const look = LOOKS[opts.look] ? opts.look : '';
   Object.assign(base, LOOKS[look]);
   const th = { ...base, bg: opts.background || base.bg, ink: opts.ink || base.ink, accent: opts.accent || base.accent };
+  // 셋째 박자에 켜지는 파랑. 같은 색을 소문자로 적어 이름만 다르게 한다. 종이 질감이거나 작품이 다른 색을 쓰면 단색 그대로다
+  th.lit = !look && th.accent.toUpperCase() === THEMES.dark.accent ? th.accent.toLowerCase() : th.accent;
   const parent = opts.parent || document.body;
   const full = parent === document.body;
   const reduced = opts.reducedMotion === true || (opts.reducedMotion !== false && prefersReducedMotion());
@@ -855,8 +914,14 @@ function playThre3ricSplash(opts = {}) {
   overlay.appendChild(canvas);
   parent.appendChild(overlay);
   const ctx = canvas.getContext('2d');
+  // 그림판을 못 쓰는 기기에서는 가림막을 남기지 않고 바로 작품으로 넘어간다
+  if (!ctx) {
+    overlay.remove();
+    if (land) opts.onLand?.(true);
+    return Promise.resolve({ skipped: true });
+  }
 
-  const view = { th };
+  const view = { th, outAt: reduced ? Infinity : outAt }; // 움직임을 줄인 화면에는 줄이 걷히는 장면이 없다
   /** E 가 자리에 앉거나 건너뛰면 한 번 알린다. 이때 페이지의 나머지를 보여 주면 된다 */
   let told = false;
   const landed = (skipped = false) => {
@@ -966,6 +1031,11 @@ function playThre3ricSplash(opts = {}) {
       finish(false);
     };
     const skip = (ev) => {
+      // Enter · Space 가 뒤에 있는 단추까지 눌러 인트로를 다시 틀지 않게 한다(꾹 눌러 되풀이되는 입력도)
+      if (ev.type === 'keydown' && (ev.key === 'Enter' || ev.key === ' ')) {
+        ev.preventDefault();
+        if (ev.key === ' ') window.addEventListener('keyup', (e) => e.preventDefault(), { capture: true, once: true });
+      }
       if (over || (ev.type === 'keydown' && (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey))) return;
       over = true;
       if (land) landed(true);
@@ -973,9 +1043,9 @@ function playThre3ricSplash(opts = {}) {
       sound?.stop();
       cancelAnimationFrame(raf);
       clearTimeout(guard);
-      const from = Number(overlay.style.opacity || 1);
-      overlay.animate([{ opacity: from }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' });
       setTimeout(() => finish(true), 180);
+      const from = Number(overlay.style.opacity || 1);
+      overlay.animate?.([{ opacity: from }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' });
     };
     // 처음 몇 장으로 이 화면이 원래 도는 빠르기를 잰다(절전 등으로 30장에 묶인 것을 느린 기기로 오해하지 않게).
     // 그 빠르기보다 뚜렷이 밀릴 때만 번짐을 끄고 매끄러운 쪽을 고른다

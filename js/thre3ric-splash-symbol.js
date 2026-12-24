@@ -11,7 +11,7 @@
  *   startGame();
  */
 const E3 = {"W":540,"H":700,"t":40,"xs":183.6,"y1":210,"y2":448,"xd":378,"dh":34,"skew":14,"lift":134.64}; // 블록 E 치수 (기울이기 전): W H t xs y1 y2 xd dh, skew(도), lift(기울여서 올라간 높이)
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 
 const THEMES = {
   dark: { bg: '#000000', ink: '#FFFFFF', accent: '#1F75FF' },
