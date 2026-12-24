@@ -54,6 +54,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top nav a:focus-visible, .sub a:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; box-shadow: none; }
 .on-black .top nav a[aria-current]::after, .on-blue .top nav a[aria-current]::after, .on-ink .top nav a[aria-current]::after { background: var(--blue); }
 
+/* THRE3RIC ID: 내 ID 로 가는 버튼. 로그인하면 내 캐릭터와 이름으로 바뀐다 (src/id.js) */
+.top nav { margin-left: auto; }
+.idspot { flex: none; margin-left: 8px; --host-cut: 7px; }
+.idlink { display: inline-flex; align-items: center; min-height: 44px; font: 400 17px/1 'THRE3RIC Block'; text-decoration: none; white-space: nowrap; }
+.idlink span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.idlink b { font-weight: 400; font-size: 21px; padding: 9px 9px 8px 11px; background: var(--blue); color: #fff; clip-path: polygon(0 7px, 7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px)); transition: background .15s; }
+.idlink:hover b { background: #1557CC; } .idlink[aria-busy] b { background: #1557CC; }
+
 /* 큰 그림 위에는 단색 판을 깔고 글을 쓴다. 판은 아래 검은 면에 붙어 그림의 한쪽 모서리를 덜어 낸다 */
 .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); }
 .art.whole { object-fit: contain; }
@@ -102,6 +110,10 @@ main { padding-bottom: calc(var(--rise) + 60px); }
   .top nav { position: sticky; top: 0; z-index: 5; height: var(--top); margin: 0; padding: 0 calc(var(--gutter) - 8px); background: var(--bg); justify-content: space-between; view-transition-name: t3-top; }
   .top nav a { padding: 0 8px; font-size: clamp(13px, 3.75vw, 17px); letter-spacing: -.01em; }
   .top nav a::after { left: 8px; right: 8px; }
+  /* ID 는 로고와 같은 줄의 오른쪽 끝. 첫 화면은 로고 줄이 없어 탭 바로 아래 */
+  .idspot { position: absolute; top: 3px; right: var(--gutter); z-index: 4; margin: 0; }
+  .is-home .idspot { top: calc(var(--top) + 4px); }
+  .idlink { min-width: 44px; justify-content: flex-end; } .idlink b { font-size: 18px; padding: 7px 8px 7px 9px; }
   .plate { position: relative; width: auto; padding: 26px var(--gutter) 8px; }
   .plate .block { font-size: clamp(44px, 13vw, 84px); }
   .plate .kor { font-size: clamp(42px, 12vw, 76px); }

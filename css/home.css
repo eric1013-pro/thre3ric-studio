@@ -18,13 +18,13 @@
 .t3-wait .after, .t3-wait .foot, .t3-wait .hero .mark, .t3-open:not(.t3-seated) .hero .mark { visibility: hidden; }
 .t3-wait .hero { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 .t3-wait .hero h1 { clip-path: polygon(0 0, 0 0, -9% 100%, 0 100%); transform: translateX(-22px); }
-.t3-wait .hero .say p, .t3-wait .hero .row, .t3-wait .top nav { opacity: 0; }
+.t3-wait .hero .say p, .t3-wait .hero .row, .t3-wait .top nav, .t3-wait .idspot { opacity: 0; }
 .t3-wait .hero .say p, .t3-wait .hero .row { transform: translateY(14px); }
 .t3-open .hero { transition: clip-path .72s cubic-bezier(.3, .05, .1, 1) .34s; }
 .t3-open .hero h1 { clip-path: polygon(0 0, 109% 0, 100% 100%, 0 100%); transition: clip-path .56s cubic-bezier(.3, .1, .2, 1), transform .7s cubic-bezier(.2, .3, .1, 1); }
-.t3-open .hero .say p, .t3-open .hero .row, .t3-open .top nav { transition: opacity .4s, transform .6s cubic-bezier(.2, .3, .1, 1); transition-delay: .2s; }
+.t3-open .hero .say p, .t3-open .hero .row, .t3-open .top nav, .t3-open .idspot { transition: opacity .4s, transform .6s cubic-bezier(.2, .3, .1, 1); transition-delay: .2s; }
 .t3-open .hero .row { transition-delay: .3s; }
-.t3-open .top nav { transition-delay: .4s; }
+.t3-open .top nav, .t3-open .idspot { transition-delay: .4s; }
 
 /* 작품 무대: 첫 화면의 기운 밑변 바로 아래로 그림이 이어진다 */
 .show { background: #000; margin-top: calc(var(--rise) * -1); scroll-margin-top: calc(var(--rise) * -.62); }
@@ -101,7 +101,7 @@
 
 @media (max-width: 860px) {
   .is-home .brand { display: none; }
-  .hero { --h: min(100svh - var(--top), 1080px); --eh: min(44svh, 78vw, 500px); align-items: center; padding-bottom: calc(var(--eh) + 100vw * .16 + 20px); min-height: 560px; }
+  .hero { --h: min(100svh - var(--top), 1080px); --eh: min(44svh, 78vw, 500px); align-items: center; padding-top: 46px; padding-bottom: calc(var(--eh) + 100vw * .16 + 20px); min-height: 604px; }
   .hero h1 svg { width: min(100%, 420px); }
   .hero .say p { margin: 20px 0 22px; }
   .hero .btn { padding: 0 20px; }
