@@ -1,7 +1,7 @@
 /* 사업부 페이지와 작품 페이지가 같이 쓰는 장면 */
 .mast { padding: 58px var(--gutter) 46px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 60px; }
 .mast .word svg { height: clamp(54px, 9.4vw, 150px); width: auto; max-width: 100%; }
-.mast .word.kor { font-size: clamp(64px, 9vw, 140px); line-height: 1; font-weight: 850; letter-spacing: -.05em; }
+.mast .word.sans { font: 900 clamp(76px, 12.4vw, 196px)/.95 'THRE3RIC Sans', Pretendard, sans-serif; letter-spacing: 0; margin-left: -.06em; }
 .mast p { font-size: clamp(20px, 1.9vw, 27px); line-height: 1.45; font-weight: 700; }
 .on-pale .mast .word svg { filter: brightness(0); }
 

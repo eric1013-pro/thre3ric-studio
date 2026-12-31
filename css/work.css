@@ -1,6 +1,6 @@
 /* 작품 한 편의 페이지 */
 .scene.lead { margin: 0; }
-.scene.lead .screen { height: clamp(540px, calc(100svh - var(--top) - 70px), 900px); }
+.scene.lead .screen { height: clamp(540px, calc(100svh - 70px), 900px); }
 .tell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px 5vw; padding: 76px var(--gutter) 90px; }
 .tell dl > div { display: grid; grid-template-columns: 6em 1fr; padding: 13px 0; border-top: 2px solid var(--rule); }
 .tell dl > div:last-child { border-bottom: 2px solid var(--rule); }

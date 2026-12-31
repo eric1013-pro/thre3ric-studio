@@ -29,7 +29,6 @@
 .chain span { display: block; margin-top: 8px; text-align: center; font-weight: 700; }
 
 @media (max-width: 860px) {
-  .on-blue .top .brand { width: auto; }
   .chain { padding-top: 48px; }
   .chain ol { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 4px; }
   .chain span { font-size: 14px; margin-top: 4px; }
@@ -40,6 +39,6 @@
   .tube .art { position: relative; display: block; height: 92vw; background: var(--c); }
   .tube .film { position: absolute; inset: 0 0 auto; }
   .press { position: static; }
-  .game .card { padding: 26px var(--gutter) 0; }
+  .game .info { padding: 26px var(--gutter) 0; }
   .start { width: 100%; min-height: 66px; font-size: 22px; padding: 0 var(--gutter); }
 }

@@ -1,8 +1,8 @@
 /* 방문자 패스 */
 .maker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 5vw; align-items: center; padding: 56px var(--gutter) 60px; }
-.card { position: relative; }
-.card img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); -webkit-touch-callout: default; }
-.card canvas { display: block; height: min(calc(100svh - 230px), 860px); min-height: 480px; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.keep { position: relative; }
+.keep img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); -webkit-touch-callout: default; }
+.keep canvas { display: block; height: min(calc(100svh - 230px), 860px); min-height: 480px; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
 .maker h1 { font-size: clamp(46px, 5vw, 80px); line-height: 1.1; font-weight: 850; letter-spacing: -.045em; }
 .maker h1 + p { margin: 14px 0 34px; font-size: 20px; color: #E4E6EE; }
 .field { margin: 0 0 26px; padding: 0; border: 0; }
@@ -21,7 +21,7 @@
 #told { min-height: 1.7em; margin-top: 14px; font-weight: 700; }
 @media (max-width: 860px) {
   .maker { grid-template-columns: minmax(0, 1fr); padding: 26px var(--gutter) 40px; }
-  .card canvas { height: 112vw; min-height: 0; }
+  .keep canvas { height: 112vw; min-height: 0; }
   .dots span { width: calc((100vw - 2 * var(--gutter) - 48px) / 5); height: 52px; }
   .dots b { width: calc((100vw - 2 * var(--gutter) - 48px) / 5); font-size: 14px; line-height: 1.35; }
 }

@@ -1,0 +1,163 @@
+/* tools/t3.mjs 가 ID/src/ui/id.css 에서 골라낸 캐릭터와 카드. 직접 고치지 않는다 */
+@font-face { font-family: 'T3 Text'; src: url(../fonts/THRE3RIC-Sans-Text-Bold.woff2); font-weight: 700; font-display: swap; }
+.lock { display: inline-flex; align-items: center; gap: .2em; font: 400 21px/1 'THRE3RIC Block'; letter-spacing: 0; white-space: nowrap; }
+.lock b, .idt { --c: .2em; font: 400 1em/1 'THRE3RIC Block'; letter-spacing: 0; background: var(--blue); color: #fff; padding: .2em .24em .18em .29em; clip-path: var(--cut); }
+.tile { --c: 12%; display: block; width: 100%; aspect-ratio: 1; object-fit: cover; clip-path: var(--cut); -webkit-user-drag: none; }
+.idc { --fc: var(--blue); --c: calc(var(--u) * 16); position: relative; width: calc(var(--u) * 316); height: calc(var(--u) * 186); color: var(--ink); text-align: left; transform: rotate(-5deg); transform-style: preserve-3d; }
+.idc::before { content: ''; position: absolute; inset: 0; background: var(--night); clip-path: var(--cut); transform: translate3d(0, calc(var(--u) * 8), -1px); }
+.idc > .f { position: absolute; inset: 0; background: #fff; clip-path: var(--cut); backface-visibility: hidden; }
+.idc > .rear { --fc: var(--blue); transform: rotateY(180deg) translateZ(2px); }
+.idc .av { --c: 9%; position: absolute; left: calc(var(--u) * 16); top: calc(var(--u) * 16); width: calc(var(--u) * 110); height: calc(var(--u) * 110); clip-path: var(--cut); background: var(--fc); transition: background .2s; }
+.idc .av img { position: absolute; inset: calc(var(--u) * 5); width: calc(100% - var(--u) * 10); height: calc(100% - var(--u) * 10); clip-path: var(--cut); }
+.idc .av svg { position: absolute; left: 50%; top: 20%; height: 100%; width: auto; transform: translateX(-50%); fill: #fff; }
+.idc .nm { position: absolute; left: calc(var(--u) * 140); top: calc(var(--u) * 17); height: calc(var(--u) * 32); display: flex; align-items: center; font-weight: 850; letter-spacing: -.04em; white-space: nowrap; font-size: calc(var(--u) * var(--n, 27)); transform-origin: 0 50%; }
+.idc .nm.two { display: block; width: calc(var(--u) * 118); text-wrap: balance; height: auto; top: calc(var(--u) * 12); font-size: calc(var(--u) * 18); line-height: 1.12; white-space: normal; word-break: break-all; }
+.idc .nm.two + .tg { top: calc(var(--u) * 57); }
+.idc .nm.no { color: #A3A7B8; font-weight: 700; }
+.idc .tg { position: absolute; left: calc(var(--u) * 140); top: calc(var(--u) * 52); font: 700 calc(var(--u) * 14)/1 'T3 Text', 'T3 Sans', 'Pretendard Variable', sans-serif; letter-spacing: .03em; color: #5B5D70; }
+.idc .tg.by { display: flex; align-items: center; gap: calc(var(--u) * 6); height: calc(var(--u) * 18); margin-top: calc(var(--u) * -2); }
+.idc .tg .bs { display: grid; place-items: center; height: calc(var(--u) * 18); padding: 0 calc(var(--u) * 7); --k: calc(var(--u) * 4); clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k)); background: var(--blue); color: #fff; font: 800 calc(var(--u) * 11)/1 var(--kr); letter-spacing: -.01em; }
+.idc .slots { --z: 48; --g: 6; position: absolute; left: calc(var(--u) * 140); top: calc(var(--u) * 78); width: calc(var(--u) * 162); display: flex; flex-wrap: wrap; gap: calc(var(--u) * var(--g)); }
+.idc .slots.n4 { --z: 36; --g: 5; top: calc(var(--u) * 84); }
+.idc .slots.many { --z: 28; --g: 4; top: calc(var(--u) * 76); }
+.idc .slots > * { --c: 13%; position: relative; width: calc(var(--u) * var(--z)); height: calc(var(--u) * var(--z)); }
+.idc .slots > *::before { content: ''; position: absolute; inset: 0; background: #E3E8F3; clip-path: var(--cut); }
+.idc .slots > .set::before { inset: 8%; }
+.idc .slots .tile { position: relative; }
+.idc .slots .set { filter: drop-shadow(0 calc(var(--u) * 2) 0 #9FB2D6); }
+.idc .slots .set .tile { rotate: -5deg; }
+.idc .slots .set:nth-child(even) .tile { rotate: 4deg; }
+.idc .slots .new { z-index: 1; }
+.idc .slots .new::before { inset: 0; }
+.idc .slots .next::before { background: var(--blue); }
+.idc .slots .next .tile { width: calc(100% - var(--u) * 6); margin: calc(var(--u) * 3); background: #fff; opacity: .4; filter: grayscale(1); }
+.idc .strip { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 44); padding: 0 calc(var(--u) * 18); display: flex; align-items: center; background: var(--ink); color: #fff; }
+.idc .strip .lock { font-size: calc(var(--u) * 20); }
+.idc .strip i { position: absolute; right: calc(var(--u) * 18); width: calc(var(--u) * 26); height: calc(var(--u) * 5); background: var(--fc); transform: skewY(-14deg); transition: background .2s; }
+.idc .strip i:nth-of-type(1) { top: calc(var(--u) * 11); }
+.idc .strip i:nth-of-type(2) { top: calc(var(--u) * 20); }
+.idc .strip i:nth-of-type(3) { top: calc(var(--u) * 29); }
+.idc .sk { position: absolute; left: calc(var(--u) * 140); width: calc(var(--u) * 158); height: calc(var(--u) * 26); background: #E3E8F3; overflow: hidden; }
+.idc .sk:nth-of-type(1) { top: calc(var(--u) * 18); }
+.idc .sk:nth-of-type(2) { top: calc(var(--u) * 58); }
+.idc .sk:nth-of-type(3) { top: calc(var(--u) * 98); }
+.idc .sk::before { content: ''; position: absolute; inset: 0; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; }
+.idc.fall { transform: rotate(9deg) translate(calc(var(--u) * 14), calc(var(--u) * 14)); }
+:is(.b.main, .b.bad, .idbtn, .idchip)::after, :is(.b.main, .b.bad, .idbtn, .idchip) > :is(span, .ic, .bed, .tile) { transform: translateY(var(--y)); transition: transform var(--back), --t3-glow .5s; }
+.idc > *, .gone { pointer-events: none; }
+.cast, .idg, .man, .idc { -webkit-tap-highlight-color: transparent; }
+.play .idc .sk::before, .play .idc.mk .strip i { animation: t3three 2.046s infinite; }
+.play .idc.mk .strip i { animation-name: t3bar; transform-origin: 0 50%; }
+.play .idc.mk .strip i:nth-of-type(2) { animation-delay: .341s; }
+.play .idc.mk .strip i:nth-of-type(3) { animation-delay: .682s; }
+.play .idc .sk:nth-of-type(2)::before { animation-delay: .341s; }
+.play .idc .sk:nth-of-type(3)::before { animation-delay: .682s; }
+.play .idc .av .cap { animation: t3tilt 2.046s infinite; }
+.play .idc .av .eye { animation: t3look 2.046s infinite; }
+.idc .tg { overflow: hidden; }
+.idc .tg i { display: inline-block; font-style: normal; }
+.idc .tg.no { color: #A3A7B8; font-family: var(--kr); font-weight: 900; letter-spacing: .12em; }
+.play .idc.born { animation: t3lift .9s both; }
+.play .idc.born .tg i { animation: t3tag .34s calc(var(--i) * .05s) var(--long) both; }
+.cast { --b: 0; position: absolute; right: calc(var(--u) * var(--r)); bottom: calc(var(--u) * var(--b)); height: calc(var(--u) * var(--h)); }
+.cast .rig { display: block; position: relative; height: 100%; width: auto; transform-origin: 50% 100%; }
+.rig { overflow: visible; pointer-events: none; }
+.cast { pointer-events: auto; }
+.cast::before { content: ''; --c: calc(var(--u) * 4); position: absolute; left: var(--sl, 22%); right: var(--sr, 14%); bottom: calc(var(--u) * var(--sb, -3)); height: calc(var(--u) * 11); background: var(--night); clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% 50%, calc(100% - var(--c)) 100%, var(--c) 100%, 0 50%); }
+.cast.robot { --b: 9; --sl: 26%; --sr: 34%; --sb: -12; }
+.cast.goose { --sl: 22%; --sr: 8%; --sb: -4; }
+.cast.back { --h: 146; --r: 2; }
+.cast.back.robot { --r: 20; }
+.cast.front { --h: 92; --r: 142; }
+.cast.goose ~ .cast.front { --h: 84; --r: 150; }
+.cast.buddy { --h: 84; --r: 2; }
+.cast.buddy.robot { --h: 94; --r: 0; }
+.cast.side { --h: 80; --r: 4; }
+.cast.side.robot { --h: 72; }
+.rig :is(.eh, .es, .ey, .ew, .mo), [data-eye] .eo, [data-mouth] .mc { display: none; }
+[data-eye=open] .eo, [data-eye=half] .eh, [data-eye=shut] .es, [data-eye=happy] .ey, [data-eye=wide] .ew, [data-mouth=o] .mo { display: inline; }
+:is(.idg, .man)[data-eye=half] .eye { clip-path: inset(24% 0 24% 0); }
+:is(.idg, .man)[data-eye=shut] .eye { clip-path: inset(45% 0 45% 0); }
+:is(.idg, .man)[data-eye=happy] .eye { clip-path: inset(0 0 42% 0); }
+.rig { --k: 1; --d: 1; }
+.rig.is-duck { --k: 1.7; }
+.rig.is-robot { --k: 4.4; }
+.rig.is-goose { --d: -1; }
+.rig.is-pantal, .rig.is-penguin { --k: 17; }
+.rig.is-gem { --k: 8; }
+.rig.is-hero { --k: 9; }
+.rig .face { translate: calc(var(--gx, 0) * var(--d) * var(--k) * 1.15px) calc(var(--gy, 0) * var(--k) * .6px); transition: translate .2s cubic-bezier(.2, .8, .3, 1); }
+.rig .pu { translate: calc(var(--gx, 0) * var(--d) * var(--k) * .62px) calc(var(--gy, 0) * var(--k) * .55px); transition: translate .11s cubic-bezier(.2, .8, .3, 1); }
+.rig :is(.nose, .st) { translate: calc(var(--gx, 0) * var(--d) * var(--k) * .5px) calc(var(--gy, 0) * var(--k) * .3px); transition: translate .24s .02s cubic-bezier(.2, .8, .3, 1); }
+.rig .st { translate: calc(var(--gx, 0) * .7px) 0; }
+.rig .ck { translate: calc(var(--gx, 0) * var(--d) * var(--k) * .3px) 0; transition: translate .2s; }
+.rig .brow { translate: 0 calc(var(--gy, 0) * .7px); transition: translate .16s; }
+[data-eye=wide] .brow, [data-eye=happy] .brow { translate: 0 -1.3px; }
+.rig .head { rotate: calc(var(--gy, 0) * 6deg); transition: rotate .38s .04s cubic-bezier(.3, 1.35, .5, 1); }
+.rig.is-robot .head { rotate: calc(var(--gx, 0) * 4deg + var(--gy, 0) * 2deg); }
+.rig.is-goose .head { rotate: calc(var(--gy, 0) * 5deg); }
+.rig .band { rotate: calc(var(--gy, 0) * -7deg); transition: rotate .6s .08s cubic-bezier(.3, 1.6, .5, 1); }
+.rig .bill { transition: translate .08s; }
+[data-mouth=o] .bill { translate: 0 -1.2px; }
+.cast:is(.buddy, .side) .rig.is-duck { --d: -1; scale: -1 1; }
+.idc .av svg.rig, .idc .av img { position: absolute; inset: calc(var(--u) * 5); width: calc(100% - var(--u) * 10); height: calc(100% - var(--u) * 10); left: calc(var(--u) * 5); top: calc(var(--u) * 5); transform: none; clip-path: var(--cut); }
+:is(.open, .step) .cast { --in: .5s; animation: c3run .95s var(--in) cubic-bezier(.16, .8, .3, 1) both; }
+:is(.open, .step) .cast.back { --in: .38s; }
+@keyframes c3run { from { transform: translateX(300px); } }
+:is(.open, .step) .cast .rig.is-duck { animation: c3trot .95s var(--in) both, c3turn .95s var(--in) step-end both; }
+:is(.open, .step) .cast:is(.buddy, .side) .rig.is-duck { animation: c3trot .95s var(--in) both; }
+@keyframes c3trot { 0% { rotate: -7deg; } 12% { rotate: 5deg; } 24% { rotate: -5deg; } 36% { rotate: 4deg; } 48% { rotate: -1deg; translate: 0 0; animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 64% { rotate: 2deg; translate: 0 -17%; animation-timing-function: cubic-bezier(.6, 0, .85, .5); } 80%, 100% { rotate: 0deg; translate: 0 0; } }
+@keyframes c3turn { 0% { scale: -1 1; } 64%, 100% { scale: 1 1; } }
+:is(.open, .step) .cast .rig.is-goose { animation: c3strut .95s var(--in) both; }
+@keyframes c3strut { 0% { rotate: -5deg; } 20% { rotate: 3.5deg; } 40% { rotate: -3deg; } 60% { rotate: 2deg; } 78%, 100% { rotate: 0deg; } }
+:is(.open, .step) .cast .rig.is-robot { animation: c3hover 3.4s ease-in-out infinite alternate, c3fly 1.15s var(--in) both; }
+@keyframes c3fly { 0% { rotate: -17deg; translate: 0 9%; animation-timing-function: cubic-bezier(.3, .6, .4, 1); } 52% { rotate: 8deg; translate: 0 -6%; animation-timing-function: ease-in-out; } 80% { rotate: -2.5deg; translate: 0 1%; } 100% { rotate: 0deg; translate: 0 0; } }
+:is(.open, .step) .cast:not(.robot) .ff { animation: c3step .95s var(--in) both; }
+:is(.open, .step) .cast:not(.robot) .fb { animation: c3step2 .95s var(--in) both; }
+@keyframes c3step { 0%, 24%, 48% { transform: rotate(-20deg) translateY(-1.6px); } 12%, 36%, 56%, 100% { transform: none; } 66% { transform: rotate(24deg); } 80% { transform: none; } }
+@keyframes c3step2 { 0%, 24%, 48%, 56%, 100% { transform: none; } 12%, 36% { transform: rotate(-20deg) translateY(-1.6px); } 66% { transform: rotate(24deg); } 80% { transform: none; } }
+:is(.open, .step) .cast .rig.is-duck .up { animation: c3land .95s var(--in) both; }
+@keyframes c3land { 0%, 46% { transform: none; } 52% { transform: translateY(1.8px); } 64%, 79% { transform: none; } 86% { transform: translateY(2.2px); } 95% { transform: translateY(-.5px); } }
+:is(.open, .step) .cast .rig.is-duck .band { animation: c3trail 1.3s var(--in) both; }
+@keyframes c3trail { 0%, 40% { transform: rotate(16deg); } 20% { transform: rotate(6deg); } 58% { transform: rotate(-26deg); } 74% { transform: rotate(34deg); } 86% { transform: rotate(-12deg); } 94% { transform: rotate(4deg); } }
+:is(.open, .step) .cast .rig.is-duck .wing { animation: c3arm .95s var(--in) both; }
+@keyframes c3arm { 0%, 46% { transform: rotate(12deg); } 24% { transform: rotate(-2deg); } 62% { transform: rotate(52deg); } 80% { transform: rotate(8deg); } }
+:is(.open, .step) .cast .rig.is-goose .band { animation: c3tilt 1.3s var(--in) both; }
+@keyframes c3tilt { 0% { transform: rotate(9deg); } 40% { transform: rotate(5deg); } 66% { transform: rotate(-9deg); } 84% { transform: rotate(3deg); } }
+:is(.open, .step) .cast .rig.is-robot .band { animation: c3whip 1.5s var(--in) both; }
+@keyframes c3whip { 0% { transform: rotate(24deg); } 45% { transform: rotate(-22deg); } 65% { transform: rotate(12deg); } 82% { transform: rotate(-5deg); } }
+:is(.open, .step) .cast::before { animation: c3spot .95s var(--in) both; }
+@keyframes c3spot { 50%, 80%, 100% { scale: 1; } 64% { scale: .74; } }
+:is(.open, .step) .cast:not(.duck)::before { animation: none; }
+.play .cast .rig.is-robot { animation: c3hover 3.4s ease-in-out infinite alternate; }
+@keyframes c3hover { from { transform: translateY(1%); } to { transform: translateY(-2.4%); } }
+.play [data-do] .tail { animation: c3wag .7s both; }
+@keyframes c3wag { 20%, 60% { transform: rotate(-13deg); } 40%, 80% { transform: rotate(9deg); } }
+.play [data-do] .wing { animation: c3shrug .7s .1s both; }
+@keyframes c3shrug { 30% { transform: rotate(17deg); } 60% { transform: rotate(-3deg); } }
+.play .cast[data-do] .arm { animation: c3shrug .8s both; }
+.play .cast[data-do].robot .band { animation: c3whip .8s both; }
+.play .cast[data-do].goose .band { animation: c3nudge .8s both; }
+@keyframes c3nudge { 30% { transform: rotate(-8deg) translateY(-.8px); } 62% { transform: rotate(4deg); } }
+@keyframes c3leap { 14% { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.15, .6, .45, 1); } 34% { translate: 0 -32%; rotate: -5deg; animation-timing-function: cubic-bezier(.55, 0, .85, .5); } 52% { translate: 0 0; rotate: 0deg; } 62% { translate: 0 0; animation-timing-function: cubic-bezier(.15, .6, .45, 1); } 75% { translate: 0 -15%; rotate: 3deg; animation-timing-function: cubic-bezier(.55, 0, .85, .5); } 88%, 100% { translate: 0 0; rotate: 0deg; } }
+@keyframes c3leapsh { 14%, 52%, 62%, 88% { scale: 1; } 34% { scale: .66; } 75% { scale: .82; } }
+@keyframes c3crouch { 10% { transform: translateY(2.6px); } 17% { transform: translateY(-.6px); } 34%, 51% { transform: none; } 56% { transform: translateY(2.8px); } 63% { transform: translateY(-.4px); } 75%, 87% { transform: none; } 92% { transform: translateY(1.7px); } 98% { transform: none; } }
+@keyframes c3flap { 10% { transform: rotate(-6deg); } 20%, 34% { transform: rotate(58deg); } 27%, 41% { transform: rotate(14deg); } 56% { transform: rotate(-4deg); } 70%, 80% { transform: rotate(40deg); } 75% { transform: rotate(12deg); } 92% { transform: rotate(-3deg); } }
+@keyframes c3fly2 { 9% { transform: rotate(8deg); } 24% { transform: rotate(-30deg); } 42% { transform: rotate(38deg); } 52% { transform: rotate(-14deg); } 64% { transform: rotate(-20deg); } 75% { transform: rotate(22deg); } 86% { transform: rotate(-8deg); } 94% { transform: rotate(3deg); } }
+@keyframes c3dangle { 14%, 52%, 62%, 88% { transform: none; } 30% { transform: rotate(30deg) translateY(.8px); } 74% { transform: rotate(20deg); } }
+@keyframes c3follow { 26% { transform: rotate(-5deg); } 48% { transform: rotate(3deg); } 70% { transform: rotate(-2deg); } }
+@keyframes c3swoop { 0% { animation-timing-function: cubic-bezier(.4, 0, .3, 1); } 30% { translate: -3% -12%; rotate: -9deg; animation-timing-function: ease-in-out; } 58% { translate: 2% -8%; rotate: 7deg; animation-timing-function: ease-in-out; } 82% { translate: 0 1.5%; rotate: -2deg; } 100% { translate: 0 0; rotate: 0deg; } }
+@keyframes c3far { 30%, 58% { scale: .74; } }
+@keyframes c3wave { 14%, 42%, 70% { transform: rotate(-17deg); } 28%, 56%, 84% { transform: rotate(13deg); } }
+@keyframes c3hail { 14%, 42%, 70% { transform: rotate(60deg); } 28%, 56% { transform: rotate(34deg); } 86% { transform: rotate(-3deg); } }
+@keyframes c3stomp { 28% { transform: translate(1.2px, -4.6px) rotate(-22deg); animation-timing-function: cubic-bezier(.7, 0, 1, .6); } 40%, 100% { transform: none; } }
+@keyframes c3heave { 28% { transform: translateY(-1.3px) rotate(-2deg); animation-timing-function: cubic-bezier(.7, 0, 1, .6); } 40% { transform: none; } 46% { transform: translateY(1.9px); } 60% { transform: translateY(-.4px); } 72% { transform: none; } }
+@keyframes c3crown { 40% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 56% { transform: translateY(-4.6px) rotate(9deg); animation-timing-function: cubic-bezier(.6, 0, .85, .5); } 72% { transform: none; } 80% { transform: translateY(-1px) rotate(-3deg); } 90% { transform: none; } }
+@keyframes c3bark { 28% { transform: rotate(-7deg); } 44% { transform: rotate(6deg); } 78% { transform: rotate(4deg); } }
+.play:is([data-beat=i], [data-beat=card], [data-beat=set], [data-beat=man]) .cast.duck .band { animation: c3fly2 1s .55s both; }
+.play:is([data-beat=i], [data-beat=card], [data-beat=set], [data-beat=man]) .cast.robot .wave { animation: c3wave 1.4s .55s both; }
+.play:is([data-beat=i], [data-beat=card], [data-beat=set], [data-beat=man]) .cast.duck::before { animation: c3near .75s .55s both; }
+@keyframes c3start { 12% { translate: 0 0; animation-timing-function: cubic-bezier(.15, .6, .45, 1); } 44% { translate: 0 -19%; rotate: -4deg; animation-timing-function: cubic-bezier(.55, 0, .85, .5); } 76%, 100% { translate: 0 0; rotate: 0deg; } }
+@keyframes c3near { 12%, 76%, 100% { scale: 1; } 44% { scale: .76; } }
+@keyframes c3dip { 10% { transform: translateY(1.8px); } 16%, 75% { transform: none; } 84% { transform: translateY(2px); } 94% { transform: translateY(-.3px); } }
+@keyframes c3arm2 { 12% { transform: rotate(-4deg); } 30%, 54% { transform: rotate(48deg); } 42% { transform: rotate(20deg); } 80% { transform: rotate(-4deg); } }

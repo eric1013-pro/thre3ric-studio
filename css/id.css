@@ -1,0 +1,45 @@
+/* THRE3RIC ID 소개 */
+main { padding-top: 0; } h3 { letter-spacing: -.03em; }
+/* ── 무대 ── */
+.hello { --tall: clamp(560px, 100svh, 860px); position: relative; z-index: 2; height: calc(var(--tall) + var(--rise) * .4); background: var(--blue); color: #fff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rise)), 0 100%); overflow: clip; /* 걸어 들어오는 캐릭터가 휴대폰의 화면 폭을 늘리지 않게 */ }
+.hello .say { position: absolute; z-index: 3; left: var(--gutter); top: calc(var(--head) + clamp(10px, 9svh, 96px)); } .hello h1 { margin: 0; } .hello h1 svg { width: min(40vw, 560px, 62svh); height: auto; } .hello .say p { margin: 30px 0 26px; font-size: clamp(21px, 2vw, 30px); font-weight: 800; letter-spacing: -.03em; line-height: 1.35; }
+/* --high 캐릭터가 설 자리의 높이. 메뉴 아래를 넘지 않는다 */
+.hello .pals { --high: min(50svh, 34vw, calc(var(--tall) - var(--rise) * .6 - var(--head) - 34px)); position: absolute; right: max(3vw, 20px); bottom: calc(var(--rise) + 14px); width: 44vw; height: var(--high); } .hello .actor { --h: calc(var(--high) * var(--k)); left: calc(var(--x) * 100%); bottom: calc(var(--y) * 100%); }
+
+/* ── 만져 보는 카드 ── 파란 판이 무대 아래의 빈 자리로 올라온다 */
+.try { background: #fff; color: var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: clamp(28px, 4.4vw, 80px); padding: 56px var(--gutter) 0; align-items: start; }
+.try h2, .straight h2, .joined h2, .care h2 { font-size: clamp(32px, 3.4vw, 50px); text-wrap: balance; } .lead { margin-top: 18px; font-size: 19px; font-weight: 600; color: #3A3B4A; text-wrap: pretty; } .try h3 { margin: 26px 0 10px; font-size: 19px; font-weight: 800; }
+.stay { margin-top: calc(var(--rise) * -.46 + 20px); position: sticky; top: 100px; z-index: 3; } .stay .mine { min-height: 0; aspect-ratio: 1.16; max-height: calc(100svh - 130px); width: 100%; } .mycard { --u: calc(100cqw / 392); position: relative; }
+.mycard .slots .new .tile { animation: stick .34s cubic-bezier(.3, 1.3, .5, 1) both; } @keyframes stick { from { scale: 1.9; rotate: 14deg; opacity: 0; } 45% { opacity: 1; } }
+.faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 440px; } .links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.chip { --c: 12px; --lip: 5px; --y: 0px; --cf: #E3EBFA; --ce: #A9BCDF; position: relative; isolation: isolate; padding: 5px 5px calc(var(--lip) + 5px); border: 0; background: none; color: var(--ink); font-size: 17px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.chip::before, .chip::after { content: ''; position: absolute; z-index: -1; clip-path: var(--cut); } .chip::before { inset: var(--lip) 0 0; background: var(--ce); } .chip::after { inset: 0 0 var(--lip); background: var(--cf); } .chip::after, .chip > * { transform: translateY(var(--y)); transition: transform var(--click); }
+.chip img { --c: 10px; width: 100%; height: auto; aspect-ratio: 1; clip-path: var(--cut); } .chip[aria-pressed=true] { --cf: var(--blue); --ce: var(--night); color: #fff; } .chip:is(:active, [data-press]) { --y: var(--lip); --click: .045s ease-out; }
+@media (hover: hover) and (pointer: fine) { .chip:hover:not(:active, [data-press]) { --y: -2px; --click: .2s ease-out; } } .chip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: none; }
+.link { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 66px; } .link img { --c: 7px; width: 44px; flex: none; } .link:not([aria-pressed=true]) img { filter: grayscale(1); opacity: .55; }
+
+/* ── 트릭 직곡선 ── */
+.straight { background: #fff; color: var(--ink); padding: 110px var(--gutter) 0; } .straight .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 14px clamp(28px, 4.4vw, 80px); align-items: end; } .straight .head p { font-size: 19px; font-weight: 600; color: #3A3B4A; text-wrap: pretty; } .straight h2 { font-size: clamp(42px, 5.4vw, 80px); font-weight: 900; line-height: 1; }
+.tryout { --c: 34px; --t: 1; margin-top: 34px; background: var(--ink); color: #fff; clip-path: var(--cut); display: grid; grid-template-columns: minmax(0, .5fr) minmax(0, 1fr); align-items: center; }
+.corner { display: block; width: 100%; height: auto; background: #15141F; } .corner .fill { fill: var(--blue); } .corner .arc { fill: none; stroke: #8FB0E8; stroke-width: 4; stroke-dasharray: 2 11; stroke-linecap: square; } .corner .cut-line { fill: none; stroke: #fff; stroke-width: 6; } .corner .ends { fill: #FFC91F; } .corner .deg, .corner .base { fill: none; stroke: #fff; stroke-width: 3.5; } .corner text { fill: #fff; font: 800 34px/1 'Pretendard Variable', Pretendard, sans-serif; letter-spacing: -.02em; } .corner :is(.deg, .base, text, .cut-line) { opacity: var(--t); }
+.side { padding: 34px clamp(22px, 3vw, 52px); display: grid; gap: 30px; } .things { display: grid; grid-template-columns: 1.7fr 1fr .8fr; gap: 10px clamp(12px, 2vw, 34px); align-items: center; } .things figure { display: grid; justify-items: center; gap: 14px; } .things figcaption { font-size: 17px; font-weight: 700; } .hold1 { height: clamp(110px, 15.5vw, 236px); width: 100%; display: grid; place-items: center; container-type: inline-size; }
+.hold1 .idc { --u: calc(min(100cqw, 380px) / 320); transform: none; } .hold1 .btn { --c: 14px; --hi: color-mix(in srgb, #A6CAFF calc(var(--t) * 100%), #4490FF); --lip: 9px; width: 100%; max-width: 230px; min-height: clamp(66px, 7vw, 96px); padding-inline: 8px; font-size: clamp(17px, 1.7vw, 23px); } .hold1 .btn::before { background: var(--e1); } .hold1 .tile { --c: 19%; width: min(100%, 164px); }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px clamp(22px, 3.4vw, 60px); margin-top: 34px; } .three h3 { font-size: 23px; font-weight: 850; line-height: 1.3; } .three p { margin-top: 8px; font-size: 18px; font-weight: 550; color: #3A3B4A; line-height: 1.6; text-wrap: pretty; }
+
+/* ── 이어지는 작품, 약속 ── */
+.joined, .care { background: #fff; color: var(--ink); padding: 110px var(--gutter) 0; } .joined ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; margin-top: 28px; } .joined .tx { flex: 1; align-items: start; } .joined .tx h3 { font-size: 22px; } .joined .tx p { margin-top: 6px; font-size: 17px; text-wrap: pretty; } .joined .symbol svg { height: 46%; }
+.care .row { margin-top: 34px; }
+
+@media (max-width: 1100px) and (min-width: 861px) { .link { flex-direction: column; gap: 6px; padding-top: 8px; } }
+@media (max-width: 860px) {
+  .hello { --tall: clamp(600px, 100svh, 780px); }
+  .try { grid-template-columns: minmax(0, 1fr); padding-top: 26px; gap: 24px; } /* 휴대폰: 고르는 동안 카드가 메뉴 아래에 붙어 있다 */ .stay { order: -1; margin: 0; top: 50px; padding: 12px 0 14px; background: #fff; } .stay .mine { aspect-ratio: 1.62; } .try h2 { font-size: 30px; } .lead { font-size: 18px; margin-top: 12px; } .faces { max-width: none; gap: 8px; } .links { gap: 8px; }
+  .link { flex-direction: column; gap: 6px; padding: 9px 4px calc(var(--lip) + 9px); font-size: 16px; }
+  .straight, .joined, .care { padding-top: 76px; } .straight .head { grid-template-columns: minmax(0, 1fr); } .tryout { --c: 22px; grid-template-columns: minmax(0, 1fr); margin-top: 24px; } .corner { height: min(58vw, 300px); } .side { padding: 22px 18px 20px; gap: 18px; } .things { grid-template-columns: 1.5fr 1.1fr .75fr; gap: 10px 12px; } .hold1 { height: 100px; } .hold1 .btn { --c: 11px; --lip: 7px; min-height: 62px; }
+  .three { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 28px; } .joined ul { grid-template-columns: minmax(0, 1fr); gap: 16px; } .joined .tx { padding: 14px 16px 16px; } .care .row .btn { width: 100%; }
+}
+/* 휴대폰: 글 아래에 캐릭터가 선다. --logo 로고의 폭, 남은 높이만큼만 캐릭터가 커진다 */
+@media (max-width: 600px) {
+  .hello { --logo: min(64vw, 330px); } .hello .say { right: var(--gutter); top: calc(var(--head) + 14px); } .hello h1 svg { width: var(--logo); } .hello .say p { margin: 20px 0 16px; line-height: 28px; } .hello .swap, .hello .swap .btn { width: 100%; }
+  .hello .pals { --high: min(46vw, calc(var(--tall) - var(--rise) * .6 - var(--head) - var(--logo) * .67 - 172px)); left: var(--gutter); right: var(--gutter); width: auto; }
+}

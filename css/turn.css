@@ -1,0 +1,32 @@
+/* 세 줄로 넘어가기 (src/turn.js). 전환을 켜는 @view-transition 규칙은 tools/frame.mjs 가 페이지 맨 앞에 적는다. 줄마다 E 심볼의 기울기로 놓여 그 방향을 따라 지나간다. 가운데에서 잠깐 화면을 다 덮을 때 페이지가 바뀐다 */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+.bar .in { view-transition-name: t3-top; }
+::view-transition-group(t3-pic) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, .05, .1, 1); }
+::view-transition-old(t3-pic), ::view-transition-new(t3-pic) { height: 100%; width: 100%; object-fit: cover; }
+
+.turn { display: none; }
+.turning .turn { display: block; }
+.turning .turn i { position: fixed; left: 0; top: 0; width: 2px; height: 2px; }
+.turn i:nth-child(1) { view-transition-name: t3-line-1; }
+.turn i:nth-child(2) { view-transition-name: t3-line-2; }
+.turn i:nth-child(3) { view-transition-name: t3-line-3; }
+.turning .bar .in { view-transition-name: none; }
+.turning::view-transition-old(root), .turning::view-transition-new(root) { animation: t3-swap .46s linear both; mix-blend-mode: normal; }
+.turning::view-transition-old(root) { animation-name: none; }
+@keyframes t3-swap { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+/* 줄 하나: 화면보다 긴 비스듬한 띠. 세 띠가 모이면 로고처럼 가는 틈 두 줄만 남기고 화면을 덮는다. --t 는 띠의 두께, --g 는 틈, --l 은 길이 */
+.turning::view-transition-image-pair(t3-line-1), .turning::view-transition-image-pair(t3-line-2), .turning::view-transition-image-pair(t3-line-3) { display: none; }
+.turning::view-transition-group(t3-line-1), .turning::view-transition-group(t3-line-2), .turning::view-transition-group(t3-line-3) {
+  --l: 200vw; --g: 1.5vw; --t: calc((100vh + 24.934vw - 2 * var(--g)) / 3);
+  left: -50vw; top: calc(var(--n) * (var(--t) + var(--g)) - 24.934vw - 12.467vw); width: var(--l); height: calc(var(--t) + var(--l) * .24934);
+  background: var(--turn); clip-path: polygon(0 calc(100% - var(--t)), 100% 0, 100% var(--t), 0 100%);
+  animation: t3-line .4s both; animation-delay: calc(var(--n) * .03s); }
+.turning::view-transition-group(t3-line-1) { --n: 0; }
+.turning::view-transition-group(t3-line-2) { --n: 1; }
+.turning::view-transition-group(t3-line-3) { --n: 2; }
+@keyframes t3-line {
+  0% { transform: translate(calc(var(--way) * 152vw), calc(var(--way) * -37.9vw)); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  42% { transform: translate(calc(var(--way) * 26vw), calc(var(--way) * -6.48vw)); animation-timing-function: linear; }
+  58% { transform: translate(calc(var(--way) * -26vw), calc(var(--way) * 6.48vw)); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  100% { transform: translate(calc(var(--way) * -152vw), calc(var(--way) * 37.9vw)); }
+}

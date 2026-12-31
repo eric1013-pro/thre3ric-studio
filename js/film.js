@@ -8,7 +8,7 @@
     const say = () => { b.textContent = want ? '영상 멈춤' : '영상 재생'; b.setAttribute('aria-label', `${b.dataset.name} ${b.textContent}`); };
     const go = () => {
       if (!want || !seen || v.closest('.busy')) { v.pause(); return; }
-      if (!v.src) v.src = v.dataset.src;
+      if (!v.src) v.src = (innerWidth <= 860 && v.dataset.small) || v.dataset.src;
       // 절전 모드처럼 저절로 도는 것을 막는 기기에서는 단추를 '재생'으로 돌려 놓는다
       v.play().catch((e) => { if (e.name === 'NotAllowedError') { want = false; say(); } });
     };
