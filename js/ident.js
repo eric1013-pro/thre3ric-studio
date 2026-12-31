@@ -1,6 +1,6 @@
 // ID 소개: 인사하는 캐릭터, 만져 보는 카드, 둥근 모서리가 트릭 직곡선이 되는 모습
 import { id } from './id.js?v=3d0e601d';
-import { actor, card, live, pressable, useAssets } from './stage.js?v=54e0cab0';
+import { actor, card, live, pressable, useAssets } from './stage.js?v=2ea39e3e';
 
 const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)');
 useAssets($('.idspot').dataset.assets); pressable();

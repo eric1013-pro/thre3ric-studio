@@ -2,7 +2,7 @@
 // 넘어갈 때는 다음 무대의 색을 한 세 줄이 로고의 기울기로 들어와 화면을 덮고, 그대로 다음 무대가 된다.
 // 멈추는 때: 멈춤 단추, 버튼에 마우스를 올렸을 때, 키보드로 무대 안을 고를 때, 무대가 화면 밖이거나 창이 가려졌을 때.
 // 직접 고르면 그 무대에 더 오래 머문 다음 다시 돈다. 움직임 줄이기를 켠 기기에서는 저절로 넘어가지 않는다
-import { actor, face, hue, live } from './stage.js?v=54e0cab0';
+import { actor, face, hue, live } from './stage.js?v=2ea39e3e';
 
 const STAY = 7000, PICKED = 14000, SLOPE = .24934;
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 860px)'), saving = !!navigator.connection?.saveData;

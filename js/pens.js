@@ -1,7 +1,7 @@
 // CANVAS 의 펜 세 자루. 끌면 세 줄이 나란히 따라온다. 로고처럼 줄이 곧 펜의 몸통이고 끝에 촉이 붙는다.
 // 길은 45도 칸을 따라간다: 가로, 세로, 대각선만 쓰고 직각으로 꺾이는 모서리는 45도로 깎는다 (트릭 직곡선)
 import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=54e0cab0';
+import { pressable } from './stage.js?v=2ea39e3e';
 import { board } from './board.js?v=5549f28a';
 
 pressable();

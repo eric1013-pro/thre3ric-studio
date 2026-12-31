@@ -44,3 +44,9 @@
 .top h2 { font-size: clamp(42px, 5vw, 74px); font-weight: 900; line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; } 
 .part > .row { margin-top: 26px; }
 @media (max-width: 860px) { .part { padding-top: 76px; } .top { grid-template-columns: minmax(0, 1fr); } .top p { font-size: 18px; } .part > .row .btn { width: 100%; } .top h2 { font-size: clamp(38px, 10.6vw, 60px); } }
+
+/* 눌리는 네모: 여럿 가운데 하나를 고른다. 고른 것은 파란 블록이 되고 크기는 그대로다 */
+.chip { --c: 11px; --lip: 6px; --y: 0px; --cf: #2A2940; --ce: #000; position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 66px; padding: 4px 8px calc(var(--lip) + 4px); border: 0; background: none; color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.chip b { font-size: 33px; line-height: 1; } .chip::before, .chip::after { content: ''; position: absolute; z-index: -1; clip-path: var(--cut); } .chip::before { inset: var(--lip) 0 0; background: var(--ce); } .chip::after { inset: 0 0 var(--lip); background: var(--cf); } .chip::after, .chip > * { transform: translateY(var(--y)); transition: transform var(--click); }
+.chip[aria-pressed=true] { --cf: var(--blue); --ce: var(--night); color: #fff; } .chip:is(:active, [data-press]) { --y: var(--lip); --click: .045s ease-out; }
+@media (hover: hover) and (pointer: fine) { .chip:hover:not(:active, [data-press]) { --y: -2px; --click: .2s ease-out; } } .chip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: none; }

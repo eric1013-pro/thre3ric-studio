@@ -1,6 +1,6 @@
 // 폰트 소개: 고쳐 쓰는 제목, 돌아가는 E, 크기에 따라 바뀌는 Sans, 크게 보는 글자
 import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=54e0cab0';
+import { pressable } from './stage.js?v=2ea39e3e';
 
 const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 pressable();

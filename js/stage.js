@@ -76,7 +76,7 @@ export function live(box) {
 
 /** 누름: 톡 치면 :active 가 너무 짧아 보이지 않는다. 적어도 0.11초는 눌러 둔다 */
 export function pressable(root = document) {
-  const down = new Set(), of = (e) => e.target.closest?.('.btn, .pickit, .bar nav a, .card a.go, .choose button, .sub a, .stair, .door, .cart, .chip, .set button');
+  const down = new Set(), of = (e) => e.target.closest?.('.btn, .pickit, .calm, .wake, .rest, .bar nav a, .card a.go, .choose button, .sub a, .stair, .door, .cart, .chip, .set button');
   const lift = () => { for (const b of down) setTimeout(() => delete b.dataset.press, Math.max(0, 110 - performance.now() + b.downAt)); down.clear(); };
   root.addEventListener('touchstart', () => {}, { passive: true });
   root.addEventListener('pointerdown', (e) => { const b = e.button ? null : of(e); if (b) { b.dataset.press = ''; b.downAt = performance.now(); down.add(b); } });

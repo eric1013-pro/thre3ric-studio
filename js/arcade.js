@@ -1,6 +1,6 @@
 // ARCADE: 카트리지를 고르고, 동전을 넣으면 화면이 켜지고 그 자리에서 게임이 열린다. 좁은 화면에서는 동전이 들어간 다음 게임 주소로 간다
 import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=54e0cab0';
+import { pressable } from './stage.js?v=2ea39e3e';
 
 pressable();
 const $ = (s) => document.querySelector(s), tube = $('.tube'), pay = $('.pay'), go = pay.querySelector('.go'), stop = pay.querySelector('.stop'), full = pay.querySelector('.full'), slot = pay.querySelector('.slot'), tip = tube.querySelector('.tip'), says = $('.cab [role=status]'), carts = [...document.querySelectorAll('.cart')];

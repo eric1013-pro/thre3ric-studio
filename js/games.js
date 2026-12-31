@@ -1,7 +1,7 @@
 // GAMES: 문 앞의 캐릭터가 커서를 따라 배경보다 앞에서 움직이고, 관리 화면에서 고친 '지금'을 보인다
 import { board } from './board.js?v=5549f28a';
 import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=54e0cab0';
+import { pressable } from './stage.js?v=2ea39e3e';
 
 pressable();
 // '지금'은 만드는 중인 게임에만 있다 (로드맵과 같다). 상태는 board.js 가 먼저 바꿔 둔다
