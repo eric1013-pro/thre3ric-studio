@@ -3,7 +3,7 @@ import { board } from './board.js?v=5549f28a';
 import { doneRow, soonCard, soonWork } from './card.js?v=784984c5';
 import './id.js?v=3d0e601d';
 import { fill, shots } from './soon.js?v=79d8cd10';
-import { actor, live, pressable, useAssets } from './stage.js?v=7a99363e';
+import { actor, live, pressable, useAssets } from './stage.js?v=54e0cab0';
 
 const $ = (s) => document.querySelector(s), box = $('.climb'); useAssets($('.idspot').dataset.assets); pressable();
 // 칸마다 한 명. 위로 갈수록 커진다

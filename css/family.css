@@ -44,3 +44,5 @@ main { padding-top: 0; } h3 { letter-spacing: -.03em; }
   .names, .traits { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 26px; } .traits { gap: 14px; } .names h3 { margin-top: 14px; } .plate3 { aspect-ratio: 1.9; } .traits .card > .f { flex-direction: row; } .traits .pic { width: 38%; aspect-ratio: auto; min-height: 118px; flex: none; } .traits .tx { padding: 14px 14px 14px 16px; align-items: center; } .traits .tx h3 { font-size: 19px; } .traits .tx p { font-size: 16px; }
 }
 @media (max-width: 600px) { .hero { --low: calc(var(--rise) + 12px); } .hero .btn { width: 100%; } }
+/* APPS 는 글자가 아이콘 안에 들어 있어 조금 크게 둔다. 줄의 높이는 다른 이름과 같다 */
+.node.apps h3 svg { height: 44px; margin: -6px 0; } @media (max-width: 1100px) and (min-width: 861px) { .node.apps h3 svg { height: 37px; margin: -5px 0; } } @media (max-width: 860px) { .node.apps h3 svg { height: 35px; margin: -5px 0; } }

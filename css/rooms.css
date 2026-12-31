@@ -1,0 +1,18 @@
+/* GAMES 와 ARCADE 가 함께 쓰는 게임 블록 (pages/rooms.mjs) */
+/* ── 게임 하나에 블록 한 장 ── 큰 그림과 글, 아래에 그림 셋. 블록 자체는 눌리지 않으므로 두께가 없다 */
+.rooms { display: grid; gap: clamp(28px, 3vw, 44px); padding: clamp(96px, 9vw, 140px) var(--gutter) 0; background: #fff; }
+.room { --c: 30px; --lc: #fff; --lf: var(--deep); display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); background: var(--deep); color: #fff; clip-path: var(--cut); }
+.wide { position: relative; min-height: clamp(430px, 39vw, 640px); background: var(--wc); overflow: hidden; } .note { --c: 9px; position: absolute; left: 16px; bottom: 16px; padding: 7px 14px; background: var(--deep); font-size: 16px; font-weight: 700; line-height: 1.4; clip-path: var(--cut); }
+.info { display: flex; flex-direction: column; padding: clamp(22px, 2.4vw, 40px) clamp(22px, 2.7vw, 46px); } .facts { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: auto; } .facts .meta { color: #fff; font-size: 18px; }
+.info h2 { margin: 26px 0 0; font: 400 clamp(44px, 4.7vw, 80px)/1 'THRE3RIC Block'; letter-spacing: 0; white-space: nowrap; } .info .lede { margin-top: 18px; font-size: clamp(18px, 1.42vw, 22px); font-weight: 600; line-height: 1.6; text-wrap: pretty; }
+.info dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-top: 16px; font-size: 18px; line-height: 1.55; } .info dt { font-weight: 850; color: #A9CBFF; } .info dd { font-weight: 650; text-wrap: pretty; } .info .row { margin-top: 28px; gap: 12px; } .info .row .btn { width: 100%; } .room .btn:focus-visible::before { background: #fff; } .room .pickit:focus-visible { outline-color: #fff; }
+.three { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px 16px 22px; } .three img { --c: 16px; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: var(--at); clip-path: var(--cut); } .three figcaption { padding: 12px 8px 0; font-size: 18px; font-weight: 750; letter-spacing: -.02em; line-height: 1.4; } .three figcaption span { margin-left: 8px; font-size: 16px; font-weight: 600; color: #D5E2FA; }
+
+@media (min-width: 861px) and (max-width: 1080px) { .room { grid-template-columns: minmax(0, 1fr); } .wide { min-height: 46vw; } .facts { margin-bottom: 0; } .info .row .btn { width: auto; } }
+@media (max-width: 860px) {
+  .three:focus-visible { outline-offset: -4px; box-shadow: none; }
+  .rooms { gap: 22px; padding: 76px 12px 0; } .room { --c: 20px; grid-template-columns: minmax(0, 1fr); } .wide { min-height: 0; aspect-ratio: 1.24; } .facts { margin-bottom: 0; }
+  .info { padding: 18px 18px 6px; } .info h2 { margin-top: 12px; font-size: clamp(40px, 12.4vw, 80px); } .info .lede { margin-top: 12px; } .info dl { margin-top: 12px; } .info .row { margin-top: 20px; }
+  /* 그림 셋은 옆으로 민다. 다음 그림이 보여 더 있는 것을 안다 */
+  .three { display: flex; gap: 10px; padding: 18px 18px 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; scrollbar-width: none; } .three::-webkit-scrollbar { display: none; } .three li { flex: 0 0 76%; scroll-snap-align: start; } .three img { --c: 13px; } .three figcaption { padding: 9px 4px 0; font-size: 16.5px; }
+}

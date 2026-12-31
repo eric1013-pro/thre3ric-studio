@@ -8,11 +8,8 @@
 .scene { background: #000; color: #fff; margin-bottom: 84px; }
 .scene:last-child { margin-bottom: 0; }
 .scene .screen { position: relative; height: clamp(520px, 50vw, 860px); background: var(--c); overflow: hidden; }
-.scene.flip .plate { left: auto; right: 0; padding: 38px var(--gutter) 8px 48px; }
 .scene .art.whole { left: 48vw; width: 46vw; padding: 3vw 0; }
-.scene.flip .art.whole { left: 6vw; }
 .scene .art.symbol { left: 48vw; width: 52vw; }
-.scene.flip .art.symbol { left: 0; }
 .scene .art.symbol svg { width: min(26vw, 380px); height: auto; }
 
 /* 화면 모음: 틈을 두고 나란히 */
@@ -27,10 +24,10 @@
   .mast { padding: 34px var(--gutter) 28px; }
   .scene { margin-bottom: 56px; }
   .scene .screen { height: auto; background: #000; padding-top: 104vw; }
-  .scene .art, .scene .art.whole, .scene.flip .art.whole, .scene .art.symbol, .scene.flip .art.symbol { inset: 0 0 auto; width: 100%; height: 104vw; background: var(--c); }
+  .scene .art, .scene .art.whole, .scene .art.symbol { inset: 0 0 auto; width: 100%; height: 104vw; background: var(--c); }
   .scene .art.whole { padding: 8vw; }
   .scene .art.symbol svg { width: 46vw; }
-  .scene .plate, .scene.flip .plate { padding: 26px var(--gutter) 8px; }
+  .scene .plate { padding: 26px var(--gutter) 8px; }
   .shots, .shots.n4 { display: flex; overflow-x: auto; gap: 10px; padding: 22px var(--gutter) 4px; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
   .shots::-webkit-scrollbar { display: none; }
   .shots li { flex: 0 0 82vw; scroll-snap-align: start; }

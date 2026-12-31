@@ -2,11 +2,11 @@
 import { board } from './board.js?v=5549f28a';
 import { doneCard, isNew, SECRET, shotVeil, soonCard } from './card.js?v=784984c5';
 import { id } from './id.js?v=3d0e601d';
-import { my, steady } from './my.js?v=c89b78fd';
+import { my, steady } from './my.js?v=bbfa8f72';
 import { picks } from './pick.js?v=32d62d85';
-import { show } from './show.js?v=b22b4821';
+import { show } from './show.js?v=02051907';
 import { fill, onShot, shots } from './soon.js?v=79d8cd10';
-import { pressable, useAssets } from './stage.js?v=7a99363e';
+import { pressable, useAssets } from './stage.js?v=54e0cab0';
 
 const $ = (s) => document.querySelector(s), box = $('#show'), assets = $('.idspot').dataset.assets, data = JSON.parse($('#data').textContent);
 useAssets(assets); box.dataset.assets = assets; pressable();

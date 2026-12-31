@@ -1,6 +1,6 @@
 // 계열사 소개: 창 안의 두 눈이 바라보고, 조직도가 위에서부터 이어진다
 import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=7a99363e';
+import { pressable } from './stage.js?v=54e0cab0';
 
 const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 pressable();

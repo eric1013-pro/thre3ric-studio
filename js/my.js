@@ -1,5 +1,5 @@
 // 내 자리: 로그인하면 내 ID 카드, 이어서 하기, 찜한 작품. 로그인하지 않아도 찜한 것이 있으면 나온다.
-import { card, esc, useAssets } from './stage.js?v=7a99363e';
+import { card, esc, useAssets } from './stage.js?v=54e0cab0';
 import { picks } from './pick.js?v=32d62d85';
 
 const STICKER = { quack: 'duck', dko: 'robot', weather: 'w-weather', canvas: 'w-canvas' }, FACE = { quack: 'duck', weather: 'w-weather', gemflip: 'gem', origami: 'crane', dko: 'robot', canvas: 'w-canvas' };
