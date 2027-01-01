@@ -16,13 +16,13 @@ const tag = (s) => `data-soon="${esc(s.id)}" data-step="${s.step}" data-date="${
 
 /** 미공개 작품의 카드. 아직 갈 곳이 없으므로 두께가 없고, 하트만 눌린다. pic: 그림의 HTML, hid: 비공개 표시 */
 export const soonCard = (s, pic = shotVeil(s), hid = '') => `<li class="card flat" ${tag(s)}><div class="f"><span class="pic wide43" data-pic="${esc(s.id)}">${pic}</span>
-      <div class="tx"><div><h3>${esc(s.name || SECRET)}<b class="new" hidden>새로 열림</b>${hid}</h3><p>${esc(s.text)}</p></div>${heart(s.id, s.name || NOBODY)}</div><div class="when">${steps(s.step)}<span>${esc(s.kind)}</span></div></div></li>`;
+      <div class="tx"><div><h3>${esc(s.name || SECRET)}<b class="newtag" hidden>새로 열림</b>${hid}</h3><p>${esc(s.text)}</p></div>${heart(s.id, s.name || NOBODY)}</div><div class="when">${steps(s.step)}<span>${esc(s.kind)}</span></div></div></li>`;
 /** 로드맵의 '만드는 중' 칸에 서는 큰 카드 */
 export const lines = (now, next, last = '') => `<dl><div data-line="now"${now ? '' : ' hidden'}><dt>지금</dt><dd>${esc(now)}</dd></div>${last}<div data-line="next"${next ? '' : ' hidden'}><dt>다음</dt><dd>${esc(next)}</dd></div></dl>`;
 export const soonWork = (s, pic = shotVeil(s), hid = '') => `<li class="card flat" ${tag(s)}><div class="f"><span class="pic">${pic}</span>
-    <div class="about"><div class="top"><div><h3>${esc(s.name || SECRET)}<b class="new" hidden>새로 열림</b>${hid}</h3><p>${esc(s.kind)}</p></div>${heart(s.id, s.name || NOBODY)}</div>${lines(s.text, '')}${steps(s.step)}</div></div></li>`;
+    <div class="about"><div class="top"><div><h3>${esc(s.name || SECRET)}<b class="newtag" hidden>새로 열림</b>${hid}</h3><p>${esc(s.kind)}</p></div>${heart(s.id, s.name || NOBODY)}</div>${lines(s.text, '')}${steps(s.step)}</div></div></li>`;
 /** 완성된 작품. 홈페이지에 자기 페이지가 생기기 전까지 이 카드에서 바로 연다 */
 export const isNew = (date) => Date.now() - new Date(date) < 21 * 864e5;
 export const doneCard = (s) => `<li class="card" ${tag(s)}><div class="f"><span class="pic" data-pic="${esc(s.id)}" style="--c:#1F75FF">${shot(s)}</span>
-      <div class="tx"><div><h3><a class="go" href="${esc(s.link)}">${esc(s.name)}</a><b class="new" data-date="${s.date}"${isNew(s.date) ? '' : ' hidden'}>새 작품</b></h3><p>${esc(s.kind)}</p></div>${heart(s.id, s.name)}</div></div></li>`;
+      <div class="tx"><div><h3><a class="go" href="${esc(s.link)}">${esc(s.name)}</a><b class="newtag" data-date="${s.date}"${isNew(s.date) ? '' : ' hidden'}>새 작품</b></h3><p>${esc(s.kind)}</p></div>${heart(s.id, s.name)}</div></div></li>`;
 export const doneRow = (s, arrow) => `<li class="card" ${tag(s)}><div class="f"><span class="pic" style="--c:#1F75FF">${shot(s)}</span><a class="go" href="${esc(s.link)}">${esc(s.name)}</a><span class="when">${esc(s.kind)}</span><i class="arrow">${arrow}</i></div></li>`;

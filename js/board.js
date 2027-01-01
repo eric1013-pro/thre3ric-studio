@@ -34,5 +34,7 @@ export const board = {
 
 // 작품의 상태: 어느 페이지에서나 관리 화면에서 고친 것으로 보인다
 board.on(({ plan }) => document.querySelectorAll('[data-state]').forEach((e) => { e.dataset.was ??= e.textContent; e.textContent = plan[e.dataset.state]?.state || e.dataset.was; }));
+// '지금' 글. data-nowbox 에 적은 상태(만드는 중)일 때만 보인다
+board.on(({ plan }) => document.querySelectorAll('[data-nowbox]').forEach((box) => { const e = box.querySelector('[data-now]'), id = e.dataset.now; e.dataset.was ??= e.textContent; const t = plan[id]?.now ?? e.dataset.was, state = document.querySelector(`[data-state="${id}"]`)?.textContent; e.textContent = t; box.hidden = !t || (!!state && !box.dataset.nowbox.split(',').includes(state)); }));
 // 페이지를 넘길 때마다 다시 묻지 않는다. 새로고침하면 바로 묻는다
 if (base && (!last || Date.now() - last.at > FRESH || performance.getEntriesByType('navigation')[0]?.type === 'reload')) ask();

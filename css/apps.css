@@ -1,45 +1,28 @@
-/* Apps. 앱 둘이 선반에 나란히 선다. 로고 바로 아래에 하는 일 셋과 버튼이 있어 첫 화면에서 다 보인다.
-   DKO 는 먹색 블록, CANVAS 는 종이. 블록은 눌리지 않으므로 두께가 없다. 그 아래 종이에서는 펜 세 자루로 그어 본다 */
-main { padding-top: 0; }
-.shelf { --say: clamp(20px, 1.8vw, 27px); --wh: min(calc((100vw - var(--gutter) * 2 - 60px - var(--say) * 9.6) / 4.26), 17svh); position: relative; z-index: 2; padding: calc(var(--head) + clamp(8px, 2.6svh, 28px)) var(--gutter) 0; color: var(--ink); }
-.ground { --line: #E9F1FF; position: absolute; inset: 0 0 -34px; background: #D5E3FE; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rise)), 0 100%); }
-.shelf .say { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px 40px; } .shelf .say > * { flex: none; } .shelf .say p { padding-top: 2px; font-size: var(--say); font-weight: 750; letter-spacing: -.02em; line-height: 1.4; }
-/* 이름 로고는 앱 아이콘 네 개다. 밝은 바탕에서는 먹색 아이콘에 흰 글자 (글자는 뚫려 있어 뒤에 흰 칸을 댄다) */
-.shelf .word { width: max-content; --w: linear-gradient(#fff, #fff); background: var(--w) 4.4% 50% / 16.1% 80% no-repeat, var(--w) 34.8% 50% / 16.1% 80% no-repeat, var(--w) 65.2% 50% / 16.1% 80% no-repeat, var(--w) 95.6% 50% / 16.1% 80% no-repeat; } .shelf .word svg { height: var(--wh); width: auto; filter: brightness(0); }
-
-.pair { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 24px); margin-top: clamp(16px, 3svh, 34px); }
-.app { --c: 30px; --lc: var(--ink); --lf: #fff; --soft: #3F4152; --bw: 3px; --bc: var(--ink); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; min-height: clamp(470px, 100svh - var(--head) - var(--wh) - 104px, 720px); padding: clamp(18px, 1.7vw, 30px) clamp(20px, 2.2vw, 40px) clamp(20px, 2vw, 34px); background: var(--frame), #fff; color: var(--ink); clip-path: var(--cut); }
-.app.dko { --lc: #fff; --lf: #1A1818; --soft: #D8D6DA; --mk: #FF5A1F; background: #1A1818; color: #fff; }
-.app .facts { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .app .meta { color: var(--soft); font-size: 18px; } .app .meta b { color: inherit; } .app.dko .meta b { color: #fff; } .app.canvas .meta b { color: var(--ink); }
-.logo { position: relative; min-height: 150px; margin: 6px 0 clamp(10px, 1.8svh, 20px); display: flex; align-items: center; justify-content: center; gap: clamp(20px, 2.2vw, 40px); } .logo .art.whole { padding: 0; }
-.logo .sym { flex: none; height: clamp(118px, 23svh, 270px); aspect-ratio: 700 / 834.64; display: grid; } .logo .sym svg { width: 100%; height: 100%; } .logo .nm { flex: 0 1 clamp(300px, 24vw, 470px); } .logo .nm svg { width: 100%; height: auto; }
-.app .lede { font-size: clamp(18px, 1.35vw, 20px); line-height: 1.55; font-weight: 600; text-wrap: balance; }
+/* Apps. 앱이 화면 끝까지 나란히 선다. 앱의 색은 그대로다: DKO 는 먹색 위의 불꽃, CANVAS 는 종이 위의 펜 세 자루. 그 아래 종이에서는 그 펜으로 그어 본다 */
+.shelf { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: max(100svh, 720px); padding-top: 96px; }
+.mast { --wh: clamp(56px, 7.4vw, 118px); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+.app { --fg: #F5F5F3; --sub: rgba(245, 245, 243, .74); --mk: #FF5A1F; display: grid; grid-template-rows: minmax(210px, 1fr) auto auto auto; padding: 28px var(--pad) 34px; background: #151313; color: var(--fg); } .app + .app { padding-left: clamp(24px, 2.8vw, 48px); }
+.app.canvas { --fg: #0B0A16; --sub: #4A4C5E; background: #F3F6FC; } .app.canvas .btn.line { --face: #DDE5F4; --tc: #0B0A16; } @media (hover: hover) { .app.canvas .btn.line:hover { --face: #CBD7EE; } } .app.canvas .pickit { --face: #DDE5F4; --edge: #A9B7D2; color: #3A3D52; } .app.canvas .pickit[aria-pressed=true] { color: var(--blue); } .app.canvas :focus-visible { outline-color: var(--blue); }
+.app .logo { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(20px, 2.4vw, 42px); } .app .logo .art { object-fit: contain; padding: 0 6% 16px; }
+.app .logo .sym { flex: none; height: clamp(118px, 23svh, 260px); aspect-ratio: 700 / 834.64; display: grid; } .app .logo .sym svg { width: 100%; height: 100%; } .app .logo .nm { flex: 0 1 clamp(260px, 23vw, 460px); } .app .logo .nm svg { width: 100%; height: auto; }
+.app .say { min-height: 92px; } .app .lede { margin-top: 8px; font-size: 20px; font-weight: 600; letter-spacing: -.03em; line-height: 1.45; } .app .now { margin-top: 4px; color: var(--sub); }
 /* 하는 일 셋: 위의 굵은 줄 셋이 앱의 색이다 (CANVAS 는 펜 세 자루의 색) */
-.does { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: clamp(14px, 2.2svh, 24px) 0 clamp(16px, 2.4svh, 28px); } .does li { border-top: 6px solid var(--mk); padding-top: 13px; display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 750; letter-spacing: -.02em; line-height: 1.35; } .does svg { flex: none; width: 30px; height: 30px; fill: currentColor; }
+.does { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0 28px; } .does li { border-top: 5px solid var(--mk); padding-top: 13px; display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.03em; line-height: 1.35; } .does svg { flex: none; width: 26px; height: 26px; fill: currentColor; }
 .canvas .does li:nth-child(1) { --mk: #FFC92B; } .canvas .does li:nth-child(2) { --mk: #0FA763; } .canvas .does li:nth-child(3) { --mk: #FF4B3E; }
-.app .row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 12px; margin: 0; } .app .row .btn { width: 100%; } .app .row .btn.line { min-height: 70px; } .app .now { font-size: 16.5px; line-height: 1.5; font-weight: 650; color: var(--soft); text-wrap: pretty; padding-right: 8px; } .app .row:has(.now[hidden]) { grid-template-columns: minmax(0, 1fr); }
-.app.dko .btn:focus-visible::before { background: #fff; } .app.dko .pickit:focus-visible { outline-color: #fff; }
-
-/* 처음 들어올 때: 블록이 올라와 서고, CANVAS 의 펜이 왼쪽에서부터 그어진다 */
-.app { animation: stand .5s calc(var(--n, 0) * .08s) var(--out) backwards; } .app + .app { --n: 1; } @keyframes stand { from { transform: translateY(70px); opacity: 0; } } .turning .app { animation-delay: calc(.2s + var(--n, 0) * .08s); }
-.sym path:nth-of-type(n+2) { animation: drawn .42s calc(.5s + var(--p) * .1s) cubic-bezier(.3, .7, .3, 1) backwards; } .sym path:nth-of-type(2) { --p: 0; } .sym path:nth-of-type(3) { --p: 1; } .sym path:nth-of-type(4) { --p: 2; } @keyframes drawn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.app .act { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; min-height: 62px; } .app .act .btn.line { min-height: 57px; }
+/* 들어올 때: CANVAS 의 펜이 왼쪽에서부터 그어진다 */
+.sym path:nth-of-type(n+2) { animation: drawn .42s calc(.3s + var(--p) * .1s) cubic-bezier(.3, .7, .3, 1) backwards; } .sym path:nth-of-type(2) { --p: 0; } .sym path:nth-of-type(3) { --p: 1; } .sym path:nth-of-type(4) { --p: 2; } @keyframes drawn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* ── 펜 세 자루의 종이 ── */
-.part .top p { text-wrap: balance; }
-.draw .touch { display: none; } @media (hover: none) { .draw .touch { display: inline; } .draw .mouse { display: none; } }
-.paper { --c: 30px; margin-top: 34px; height: clamp(400px, 62svh, 640px); background: #EEF3FC; clip-path: var(--cut); } .paper canvas { display: block; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; } .paper:has(canvas:focus-visible) { --bw: 5px; --bc: var(--ink); } .paper canvas:focus-visible { outline: none; box-shadow: none; } .paper { position: relative; } .paper:has(canvas:focus-visible)::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--frame); }
-.draw > .row { justify-content: flex-end; margin-top: 18px; } .draw > .row .btn { min-width: 170px; }
+.draw .touch { display: none; } @media (hover: none) { .draw .touch { display: inline; } .draw .mouse { display: none; } } .draw .sec p { max-width: 34em; }
+.paper { position: relative; height: clamp(420px, 70svh, 760px); background: #EEF3FC; } .paper canvas { display: block; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; } .paper canvas:focus-visible { outline: 4px solid var(--blue); outline-offset: -4px; }
+.draw > .row { justify-content: flex-end; padding: 16px var(--pad) 0; } .draw > .row .btn { min-width: 150px; }
 
-@media (min-width: 861px) and (max-width: 1180px) { .does li { flex-direction: column; align-items: flex-start; gap: 8px; } .logo { flex-direction: column; gap: 16px; } .logo .sym { height: clamp(110px, 17svh, 190px); } .logo .nm { flex: none; width: min(100%, 260px); } .app .row { grid-template-columns: minmax(0, 1fr); } .app .now { min-height: 70px; } }
+@media (min-width: 861px) and (max-width: 1180px) { .does li { flex-direction: column; align-items: flex-start; gap: 8px; } .app .logo { flex-direction: column; gap: 14px; } .app .logo .sym { height: clamp(96px, 15svh, 170px); } .app .logo .nm { flex: none; width: min(100%, 260px); } }
 @media (max-width: 860px) {
-  .shelf { --wh: min(calc((100vw - var(--gutter) * 2) / 4.6), 8.8svh); padding-top: calc(var(--head) + 10px); } .shelf .say { display: block; } .shelf .say p { margin-top: 6px; padding: 0; font-size: 19px; }
-  .ground { inset: 0 0 -20px; } .pair { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 10px; }
-  .app { --c: 20px; min-height: 0; padding: 10px 18px 16px; } .app .meta { font-size: 17px; } .logo { height: clamp(96px, 15svh, 240px); min-height: 0; margin: 0 0 8px; } .logo .sym { height: 100%; }
-  .does { gap: 8px; margin: 12px 0 14px; } .does li { flex-direction: column; align-items: flex-start; gap: 7px; font-size: 16px; padding-top: 10px; } .does svg { width: 27px; height: 27px; }
-  .app.canvas .row { grid-template-columns: minmax(0, 1fr); } .app .now { padding: 0; } .app .row { gap: 10px; } .app .row .btn.big { padding-left: 12px; } .app .row .btn.line { min-height: 66px; padding-inline: 8px; }
-  .paper { --c: 20px; margin-top: 22px; height: clamp(320px, 56svh, 520px); } .draw > .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .draw > .row .btn { min-width: 0; padding-inline: 8px; }
+  .shelf { min-height: 0; padding-top: 78px; display: block; } .mast { --wh: clamp(44px, 15vw, 90px); }
+  .pair { grid-template-columns: minmax(0, 1fr); } .app, .app + .app { padding: 18px var(--pad) 26px; grid-template-rows: auto; } .app .logo { height: clamp(116px, 21svh, 240px); margin-bottom: 14px; } .app .logo .art { padding: 0 0 8px; } .app .logo .sym { height: 84%; } .app .logo .nm { flex-basis: 210px; }
+  .app .say { min-height: 0; } .app .lede { font-size: 18px; } .does { gap: 8px; margin: 18px 0 20px; } .does li { flex-direction: column; align-items: flex-start; gap: 7px; font-size: 16px; padding-top: 11px; } .app .act > .pickit { margin-left: auto; }
+  .paper { height: clamp(340px, 60svh, 540px); } .draw > .row .btn { flex: 1; min-width: 0; }
 }
-/* 낮은 노트북: 버튼까지 첫 화면에 들어오게 한다 */
-@media (min-width: 1181px) and (max-height: 780px) { .shelf { --wh: min(calc((100vw - var(--gutter) * 2 - 60px - var(--say) * 9.6) / 4.26), 13svh); } .app { min-height: clamp(400px, 100svh - var(--head) - var(--wh) - 96px, 720px); } .logo { min-height: 118px; margin: 0 0 8px; } }
-@media (max-width: 380px) { .app .row .btn { font-size: 18px; } .app .row .btn.big { padding-left: 4px; padding-right: 80px; } }
-@media (max-width: 340px) { .app .row .btn { font-size: 16.5px; } .app .row .btn.big { padding-right: 76px; } }

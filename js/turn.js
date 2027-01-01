@@ -10,7 +10,7 @@
   var pic = function (id) {
     if (!id) return null;
     return Array.prototype.find.call(document.querySelectorAll('[data-pic="' + id + '"]'), function (e) {
-      var r = e.getBoundingClientRect(); return r.width > 40 && r.bottom > 60 && r.top < innerHeight - 40;
+      var r = e.getBoundingClientRect(); return r.width > 40 && r.bottom > 60 && r.top < innerHeight - 40 && getComputedStyle(e).visibility !== 'hidden';
     });
   };
   var off = function () { d.classList.remove('turning'); document.querySelectorAll('[style*="t3-pic"]').forEach(function (e) { e.style.viewTransitionName = ''; }); };
@@ -21,7 +21,7 @@
     var to = (e.activation && e.activation.entry && e.activation.entry.url) || last, id = to ? idOf(to) || d.dataset.item || '' : '', el = pic(id);
     if (el) el.style.viewTransitionName = 't3-pic';
     e.viewTransition.finished.then(off, off);
-    try { sessionStorage.setItem(KEY, JSON.stringify({ tab: +d.dataset.tab, tone: d.dataset.tone, pic: el ? id : '', at: Date.now() })); } catch (x) {}
+    try { sessionStorage.setItem(KEY, JSON.stringify({ tab: +d.dataset.tab, pic: el ? id : '', at: Date.now() })); } catch (x) {}
   });
   addEventListener('pagereveal', function (e) {
     var v = e.viewTransition; if (!v) return;
@@ -32,9 +32,7 @@
     var el = from.pic && pic(from.pic), tab = +d.dataset.tab;
     if (el) { el.style.viewTransitionName = 't3-pic'; from = null; return; }
     if (from.tab !== tab) {
-      // 줄의 색은 가는 탭의 색. 보이지 않거나 화면이 하얗게 번쩍일 때(밝은 탭으로 갈 때)는 로고의 파랑
-      var same = from.tone === d.dataset.tone;
-      d.style.setProperty('--turn', same ? '#1F75FF' : { dark: '#000', blue: '#1F75FF', light: '#1F75FF' }[d.dataset.tone]);
+      d.style.setProperty('--turn', '#1F75FF'); // 줄은 언제나 로고의 파랑이다
       d.style.setProperty('--way', tab > from.tab ? 1 : -1);
       d.classList.add('turning');
     }

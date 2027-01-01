@@ -1,9 +1,6 @@
 // 폰트 소개: 고쳐 쓰는 제목, 돌아가는 E, 크기에 따라 바뀌는 Sans, 크게 보는 글자
-import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=2ea39e3e';
+import { $, all, calm, motion } from './kit.js?v=81c21573';
 
-const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-pressable();
 const FONT = { rise: "'THRE3RIC Block Rise'", block: "'THRE3RIC Block'", sans: "'THRE3RIC Sans'" };
 const ink = document.createElement('canvas').getContext('2d');
 const width = (text, face, weight) => { ink.font = `${weight} 1000px ${FONT[face]}, 'Pretendard Variable', Pretendard, sans-serif`; return ink.measureText(text).width / 1000; };
@@ -31,9 +28,9 @@ write(true); ready.then(fit); document.fonts.addEventListener?.('loadingdone', f
 const choose = (btn, group) => group.forEach((b) => b.setAttribute('aria-pressed', b === btn));
 const heads = all('.desk [data-face]'); heads.forEach((b) => b.addEventListener('click', () => { face = b.dataset.face; choose(b, heads); word.className = `word f-${face}`; write(true); }));
 
-// ── 만드는 법 ── 처음 보일 때 한 번: 덩어리가 갈라지고, 글자가 14도 올라간다
+// ── 만드는 법 ── 처음 보일 때 한 번: 덩어리가 갈라지고, 글자가 14도 올라간다. 휴대폰에서는 셋이 세로로 쌓여 한 화면에 들어오지 않으므로 그냥 펼쳐 둔다
 const make = $('#make'), seen = (el, at, fn) => new IntersectionObserver((es, o) => { if (es.at(-1).isIntersecting) { o.disconnect(); fn(); } }, { threshold: at }).observe(el);
-if (!calm) { make.classList.add('wait'); seen(make, innerWidth > 860 ? .5 : .7, () => { make.classList.add('go'); requestAnimationFrame(() => make.classList.remove('wait')); }); }
+if (!motion.off && innerWidth > 860) { make.classList.add('wait'); seen(make, .5, () => { make.classList.add('go'); requestAnimationFrame(() => make.classList.remove('wait')); }); }
 
 // ── E 를 돌리면 3 ── 막대로도, 글자를 잡고 끌어도 돈다
 const table = $('#table'), bar = $('#turn'); let deg = 180, run = 0;
@@ -45,8 +42,8 @@ let hold = null;
 table.addEventListener('pointerdown', (e) => { stop(); hold = { x: e.clientX, deg, moved: false }; table.setPointerCapture(e.pointerId); });
 table.addEventListener('pointermove', (e) => { if (!hold) return; const d = e.clientX - hold.x; if (Math.abs(d) > 4) hold.moved = true; turn(hold.deg + d / table.clientWidth * 260); });
 const drop = () => { if (!hold) return; const h = hold; hold = null; glide(h.moved ? (deg > 90 ? 180 : 0) : (h.deg > 90 ? 0 : 180), h.moved ? 320 : 900); }; // 그냥 누르면 반대쪽으로 돈다
-table.addEventListener('pointerup', drop); table.addEventListener('pointercancel', () => { hold = null; });
-turn(180); if (!calm) { turn(0); seen($('#spin'), .55, () => { if (!hold && !deg) glide(180, 1500, 350); }); }
+table.addEventListener('pointerup', drop); table.addEventListener('pointercancel', () => { if (hold) { hold = null; glide(deg > 90 ? 180 : 0, 320); } });
+turn(180); if (!motion.off) { turn(0); seen($('#spin'), .55, () => { if (!hold && !deg) glide(180, 1500, 350); }); }
 
 // ── Sans 와 Sans Text ── 24px 에서 갈린다
 const size = $('#size'), sample = $('#sample');

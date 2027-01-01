@@ -1,9 +1,7 @@
 // ARCADE: 카트리지를 고르고, 동전을 넣으면 화면이 켜지고 그 자리에서 게임이 열린다. 좁은 화면에서는 동전이 들어간 다음 게임 주소로 간다
-import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=2ea39e3e';
+import { $, all, roll } from './kit.js?v=81c21573';
 
-pressable();
-const $ = (s) => document.querySelector(s), tube = $('.tube'), pay = $('.pay'), go = pay.querySelector('.go'), stop = pay.querySelector('.stop'), full = pay.querySelector('.full'), slot = pay.querySelector('.slot'), tip = tube.querySelector('.tip'), says = $('.cab [role=status]'), carts = [...document.querySelectorAll('.cart')];
+const tube = $('.tube'), pay = $('.pay'), go = pay.querySelector('.go'), stop = pay.querySelector('.stop'), full = pay.querySelector('.full'), slot = pay.querySelector('.slot'), tip = tube.querySelector('.tip'), says = $('.cab [role=status]'), carts = [...document.querySelectorAll('.cart')];
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), roomy = matchMedia('(min-width: 861px) and (min-height: 480px)'), wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? 0 : ms));
 const WIDE = 880, INVITE = tip.textContent;          // 게임은 적어도 이 폭으로 그리고, 화면이 작으면 줄여서 보인다
 let now = carts[0], game = null, turn = 0, start = 0, busy = false;
@@ -12,11 +10,11 @@ addEventListener('load', () => tube.querySelectorAll('img').forEach((i) => { i.l
 /** 화면 속 게임의 크기 */
 const fit = () => { const w = tube.clientWidth, h = tube.clientHeight; if (!game || !w || !h) return; const v = Math.max(w, WIDE), k = w / v; Object.assign(game.style, { width: `${v}px`, height: `${Math.ceil(h / k)}px`, transform: k < 1 ? `scale(${k})` : '' }); };
 new ResizeObserver(fit).observe(tube);
-const films = () => tube.querySelectorAll('.film').forEach((v) => v.dispatchEvent(new Event('film:check')));
+const films = () => tube.querySelectorAll('.film').forEach((v) => roll(v));
 const tell = (t = INVITE) => { tip.textContent = t; tip.classList.toggle('bad', t !== INVITE); says.textContent = t === INVITE ? '' : t; };
 
 /** 게임을 하는 동안 바뀌는 것. 같은 자리의 버튼이 서로 바뀌므로 크기는 그대로다 */
-const playing = (on) => { pay.classList.toggle('playing', on); go.hidden = on; stop.hidden = !on; const big = on && !!tube.requestFullscreen && document.fullscreenEnabled; full.hidden = !big; slot.hidden = big; tip.hidden = on; tube.querySelectorAll('.hold').forEach((e) => { e.inert = on; }); };
+const playing = (on) => { pay.classList.toggle('playing', on); go.hidden = on; stop.hidden = !on; const big = on && !!tube.requestFullscreen && document.fullscreenEnabled; full.hidden = !big; slot.hidden = big; tip.hidden = on; };
 /** 처음 모습으로. start 를 올려 두면 아직 기다리던 앞의 시작은 그만둔다 */
 const off = (film = true) => { start++; busy = false; pay.classList.remove('drop'); if (document.fullscreenElement === tube) document.exitFullscreen(); game?.remove(); game = null; delete tube.dataset.on; playing(false); tell(); tube.classList.remove('busy'); if (film) films(); };
 

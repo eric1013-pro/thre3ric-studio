@@ -44,6 +44,7 @@
 .idc .sk::before { content: ''; position: absolute; inset: 0; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; }
 .idc.fall { transform: rotate(9deg) translate(calc(var(--u) * 14), calc(var(--u) * 14)); }
 :is(.b.main, .b.bad, .idbtn, .idchip)::after, :is(.b.main, .b.bad, .idbtn, .idchip) > :is(span, .ic, .bed, .tile) { transform: translateY(var(--y)); transition: transform var(--back), --t3-glow .5s; }
+.seat.none .tile { background: var(--soft); }
 .idc > *, .gone { pointer-events: none; }
 .cast, .idg, .man, .idc { -webkit-tap-highlight-color: transparent; }
 .play .idc .sk::before, .play .idc.mk .strip i { animation: t3three 2.046s infinite; }

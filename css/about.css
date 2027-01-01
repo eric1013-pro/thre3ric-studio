@@ -1,16 +1,9 @@
-/* 소개 안의 모든 페이지가 같이 쓰는 것 */
-.open { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px 6vw; align-items: end; padding: 84px var(--gutter) 80px; }
-.open h1 { font-size: clamp(42px, 6.2vw, 96px); line-height: 1.14; font-weight: 850; letter-spacing: -.045em; text-wrap: balance; }
-.open p { font-size: 20px; line-height: 1.65; }
-.open p + p { margin-top: .7em; } .open .row { margin-top: 18px; }
-.facts { display: grid; gap: 26px var(--gap); }
-.facts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .facts.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.facts > div { padding: 20px 7% 0 0; border-top: 2px solid currentColor; }
-.facts h3 { font-size: 25px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em; }
-.facts p { margin-top: 8px; }
+/* 소개 안의 모든 페이지가 같이 쓰는 것: 여섯 탭, 큰 제목, 세 칸 */
+.sub { display: flex; flex-wrap: wrap; padding: 84px var(--pad) 0; margin-left: -14px; } .sub a { display: grid; place-items: center; min-height: 48px; padding: 0 14px; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; color: var(--sub); } .sub a > span { padding: 8px 0 7px; border-bottom: 2px solid transparent; } .sub a:hover { color: var(--fg); } .sub a[aria-current] { color: var(--fg); } .sub a[aria-current] > span { border-color: currentColor; }
+.open { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px clamp(28px, 5vw, 96px); align-items: end; padding: clamp(56px, 7vw, 112px) var(--pad) clamp(56px, 6vw, 96px); } .open h1 { margin-left: -.03em; font-size: clamp(44px, 7.4vw, 124px); font-weight: 690; letter-spacing: -.055em; line-height: 1.04; text-wrap: balance; } .open p { font-size: 18px; color: var(--sub); } .open p + p { margin-top: .7em; } .open .row { margin-top: 20px; }
+.sub + .part, .open + .part { padding-top: 0; }
+.lost { min-height: 88svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 120px var(--pad) 0; } .lost .e svg { width: auto; height: clamp(110px, 17vw, 240px); } .lost h1 { margin: 34px 0 18px -.03em; font-size: clamp(44px, 7.4vw, 124px); font-weight: 690; letter-spacing: -.055em; line-height: 1.04; } .lost p { font-size: 18px; color: var(--sub); } .lost .row { margin-top: 28px; align-items: flex-start; } .lost .btn.line { min-height: 57px; }
 @media (max-width: 860px) {
-  .open { grid-template-columns: minmax(0, 1fr); padding: 40px var(--gutter) 44px; }
-  .open p { font-size: 18px; }
-  .facts.n3, .facts.n2 { grid-template-columns: minmax(0, 1fr); }
-  .facts > div { padding-right: 0; }
+  .sub { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0; padding-top: 68px; margin: 0; } .sub a { min-height: 44px; padding: 0; justify-items: start; font-size: 16px; }
+  .open { grid-template-columns: minmax(0, 1fr); padding-block: 40px 44px; } .open p { font-size: 17px; }
 }

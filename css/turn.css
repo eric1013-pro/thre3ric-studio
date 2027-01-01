@@ -1,6 +1,6 @@
 /* 세 줄로 넘어가기 (src/turn.js). 전환을 켜는 @view-transition 규칙은 tools/frame.mjs 가 페이지 맨 앞에 적는다. 줄마다 E 심볼의 기울기로 놓여 그 방향을 따라 지나간다. 가운데에서 잠깐 화면을 다 덮을 때 페이지가 바뀐다 */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
-.bar .in { view-transition-name: t3-top; }
+::view-transition { pointer-events: none; }
 ::view-transition-group(t3-pic) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, .05, .1, 1); }
 ::view-transition-old(t3-pic), ::view-transition-new(t3-pic) { height: 100%; width: 100%; object-fit: cover; }
 
@@ -10,7 +10,7 @@
 .turn i:nth-child(1) { view-transition-name: t3-line-1; }
 .turn i:nth-child(2) { view-transition-name: t3-line-2; }
 .turn i:nth-child(3) { view-transition-name: t3-line-3; }
-.turning .bar .in { view-transition-name: none; }
+.turning .top-bar { view-transition-name: none; }
 .turning::view-transition-old(root), .turning::view-transition-new(root) { animation: t3-swap .46s linear both; mix-blend-mode: normal; }
 .turning::view-transition-old(root) { animation-name: none; }
 @keyframes t3-swap { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }

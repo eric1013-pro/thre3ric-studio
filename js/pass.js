@@ -27,8 +27,10 @@
   const draw = async () => {
     const mine = ++turn, { who, love, color } = read();
     // 한글 글꼴은 쓰인 글자만 나눠 받으므로, 그릴 글자를 알려 주고 기다린다
-    await Promise.all([document.fonts.load(font(who, 100), who), document.fonts.load(font(love, 60), love), document.fonts.load(`700 30px ${KO}`, `좋아하는 작품방문 기념 카드${date}`), word.decode().catch(() => {})]).catch(() => {});
-    if (mine !== turn) return;
+    // 글꼴이 늦으면 2초 뒤에 먼저 그리고, 도착하면 다시 그린다
+    let late = false; const fonts = Promise.all([document.fonts.load(font(who, 100), who), document.fonts.load(font(love, 60), love), document.fonts.load(`700 30px ${KO}`, `좋아하는 작품방문 기념 카드${date}`), word.decode().catch(() => {})]).catch(() => {});
+    await Promise.race([fonts, new Promise((ok) => setTimeout(() => { late = true; ok(); }, 2000))]);
+    if (mine !== turn) return; if (late) fonts.then(() => { if (mine === turn) draw(); });
     const ink = ['#1F75FF', '#D42F52'].includes(color) ? '#fff' : '#0B0A16';
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = '#0B0A16'; c.fillRect(0, 0, cv.width, cv.height);
@@ -54,7 +56,7 @@
     }
   };
   // 크기를 적지 않은 SVG 는 Firefox 가 그리지 않는다
-  const name = document.querySelector('.foot .name svg').cloneNode(true), [, , nw, nh] = name.getAttribute('viewBox').split(' ');
+  const name = document.querySelector('.top-bar .logo svg').cloneNode(true), [, , nw, nh] = name.getAttribute('viewBox').split(' ');
   name.setAttribute('width', nw); name.setAttribute('height', nh);
   word.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(name));
 

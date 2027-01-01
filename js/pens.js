@@ -1,15 +1,10 @@
 // CANVAS 의 펜 세 자루. 끌면 세 줄이 나란히 따라온다. 로고처럼 줄이 곧 펜의 몸통이고 끝에 촉이 붙는다.
 // 길은 45도 칸을 따라간다: 가로, 세로, 대각선만 쓰고 직각으로 꺾이는 모서리는 45도로 깎는다 (트릭 직곡선)
-import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=2ea39e3e';
-import { board } from './board.js?v=5549f28a';
+import { motion } from './kit.js?v=81c21573';
 
-pressable();
-// 관리 화면에서 고친 '지금' 글
-board.on(({ plan }) => document.querySelectorAll('[data-now]').forEach((e) => { e.dataset.was ??= e.textContent; e.textContent = plan[e.dataset.now]?.now ?? e.dataset.was; e.hidden = !e.textContent; }));
 const PENS = [['#FFC92B', 0], ['#0FA763', 1.18], ['#FF4B3E', -.7]], PAPER = '#EEF3FC', DOT = '#C6D5EF';   // 색과 앞서 나온 만큼. 로고의 비율이다
 const DIR = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), box = document.querySelector('.draw'), cv = box.querySelector('canvas'), wipe = box.querySelector('.wipe'), keep = box.querySelector('.keep');
+const calm = { get matches() { return motion.off; } }, box = document.querySelector('.draw'), cv = box.querySelector('canvas'), wipe = box.querySelector('.wipe'), keep = box.querySelector('.keep');
 box.hidden = false;
 let W = 20, P = 26, G = 78, REST = 52, cols = 0, rows = 0, ox = 0, oy = 0, vw = 0, vh = 0, ratio = 1, strokes = [], held = null, raf = 0, last = 0, shown = false, touched = false;
 

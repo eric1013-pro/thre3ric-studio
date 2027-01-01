@@ -1,14 +1,14 @@
 // ID 소개: 인사하는 캐릭터, 만져 보는 카드, 둥근 모서리가 트릭 직곡선이 되는 모습
-import { id } from './id.js?v=3d0e601d';
-import { actor, card, live, pressable, useAssets } from './stage.js?v=2ea39e3e';
+import { id } from './id.js?v=6e4fd6df';
+import { $, all, motion } from './kit.js?v=81c21573';
+import { actor, card, live, useAssets } from './stage.js?v=c9644da7';
 
-const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)');
-useAssets($('.idspot').dataset.assets); pressable();
+useAssets($('.idspot').dataset.assets);
 
 // ── 무대 ──
 const hello = $('.hello'), pals = $('.hello .pals');
-pals.innerHTML = [['robot', .24, .5, .5], ['duck', 0, .56, 0], ['goose', .42, .84, 0]].map(([k, x, s, y]) => actor(k, { cls: k === 'duck' ? 'flip' : '', style: `--x:${x};--k:${s};--y:${y}` })).join('');
-live(hello).enter();
+pals.innerHTML = [['robot', .2, .44, .54], ['duck', 0, .5, 0], ['goose', .47, .8, 0]].map(([k, x, s, y]) => actor(k, { cls: k === 'duck' ? 'flip' : '', style: `--x:${x};--k:${s};--y:${y}` })).join('');
+const stage = live(hello); motion.on((y) => stage.hush(y)); stage.enter();
 
 // ── 카드 ── 로그인했으면 내 이름과 캐릭터로 시작한다
 let face = 'duck', me = null; const links = new Set(all('[data-link]').map((b) => b.dataset.link));
@@ -16,7 +16,7 @@ const paint = (fresh = false) => {
   const box = $('#trycard'); box.innerHTML = card({ nick: me?.nick || '', tag: me?.tag || '', face, links: [...links].map((f) => ({ face: f })) }, { raw: !me?.tag, fresh });
   all('[data-face]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.face === face)); all('[data-link]').forEach((b) => b.setAttribute('aria-pressed', links.has(b.dataset.link)));
 };
-const who = (m) => { me = m; if (m?.face) face = m.face; paint(); };
+const who = (m) => { if (m?.face && m.face !== me?.face) face = m.face; me = m; paint(); };
 who(id.me); id.onChange(who);
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-face]'), l = e.target.closest('[data-link]');
@@ -38,7 +38,7 @@ let run = 0; const stop = () => { cancelAnimationFrame(run); run = 0; };
 bar.addEventListener('input', () => { stop(); bend(bar.value / 100); });
 bend(1);
 // 처음 보일 때 한 번, 둥근 모서리가 곧게 펴진다
-if (!calm.matches) {
+if (!motion.off) {
   bend(0);
   new IntersectionObserver((es, o) => { if (!es.at(-1).isIntersecting) return; o.disconnect(); if (+bar.value) return; const from = performance.now() + 500; const step = (now) => { const x = Math.min(1, Math.max(0, (now - from) / 1100)); bend(1 - (1 - x) ** 3); run = x < 1 ? requestAnimationFrame(step) : 0; }; run = requestAnimationFrame(step); }, { threshold: .5 }).observe(lab);
 }

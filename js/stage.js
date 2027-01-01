@@ -52,7 +52,7 @@ export function live(box) {
       look();
     }, 800 + Math.random() * 1500);
   };
-  const wake = (on) => { awake = on; box.classList.toggle('asleep', !on); box.classList.toggle('live', !calm.matches); if (on) { look(); rest(); } else { clearTimeout(idle); clearTimeout(beat); jobs.forEach(clearTimeout); jobs.clear(); } if (document.hidden) all().forEach((a) => delete a.dataset.in); }; // 가려진 창에서는 움직임이 멈춘다. 들어오다 말고 화면 밖에 서 있지 않게 제자리에 세운다
+  const wake = (on) => { awake = on; box.classList.toggle('asleep', !on); box.classList.toggle('live', !calm.matches); if (on) { look(); rest(); } else { clearTimeout(idle); clearTimeout(beat); jobs.forEach(clearTimeout); jobs.clear(); } if (document.hidden || hush) all().forEach((a) => delete a.dataset.in); }; // 가려진 창이나 움직임을 멈춘 화면에서는 들어오다 말고 화면 밖에 서 있지 않게 제자리에 세운다
   let near = false, hush = false; const set = () => wake(near && !hush && !document.hidden);
   new IntersectionObserver((es) => { near = es.at(-1).isIntersecting; set(); }).observe(box);
   document.addEventListener('visibilitychange', set);
@@ -66,19 +66,10 @@ export function live(box) {
     hush(on) { if (hush !== on) { hush = on; set(); } },
     /** 다 들어온 다음: 서로 쳐다보고 보는 사람을 본다 */
     enter() {
-      if (calm.matches || document.hidden) return; const a = all(); hold = performance.now() + 2600;
+      if (calm.matches || document.hidden || hush) return; const a = all(); hold = performance.now() + 2600;
       a.forEach((b, i) => { b.style.setProperty('--in', `${.12 + i * .13}s`); b.dataset.in = ''; });
       later(1350, () => a.forEach((b, i) => aim(b, a[(i + 1) % a.length] === b ? null : a[(i + 1) % a.length]))); later(1500, () => a.forEach(blink)); later(1650, () => a.forEach((b) => feel(b, 'happy', 700)));
       later(2400, () => a.forEach((b) => { aim(b, null); delete b.dataset.in; }));
     },
   };
-}
-
-/** 누름: 톡 치면 :active 가 너무 짧아 보이지 않는다. 적어도 0.11초는 눌러 둔다 */
-export function pressable(root = document) {
-  const down = new Set(), of = (e) => e.target.closest?.('.btn, .pickit, .calm, .wake, .rest, .bar nav a, .card a.go, .choose button, .sub a, .stair, .door, .cart, .chip, .set button');
-  const lift = () => { for (const b of down) setTimeout(() => delete b.dataset.press, Math.max(0, 110 - performance.now() + b.downAt)); down.clear(); };
-  root.addEventListener('touchstart', () => {}, { passive: true });
-  root.addEventListener('pointerdown', (e) => { const b = e.button ? null : of(e); if (b) { b.dataset.press = ''; b.downAt = performance.now(); down.add(b); } });
-  for (const t of ['pointerup', 'pointercancel', 'dragstart']) root.addEventListener(t, lift);
 }

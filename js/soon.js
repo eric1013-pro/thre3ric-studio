@@ -1,15 +1,15 @@
 // 미공개 작품: 새로 열린 줄을 알리고, 카드가 보일 때 연 줄이 걷힌다. 관리 화면에서 연 것을 받아 그리는 일도 한다. 홈과 로드맵이 같이 쓴다
-import { board } from './board.js?v=5549f28a';
-import { isNew } from './card.js?v=784984c5';
-import { picks } from './pick.js?v=32d62d85';
+import { board } from './board.js?v=3a7a72df';
+import { isNew } from './card.js?v=d91ccc13';
+import { picks } from './pick.js?v=2f9c9d7e';
 
 // 새 작품: 올린 지 21일 안
-for (const b of document.querySelectorAll('.new[data-date]')) b.hidden = !isNew(b.dataset.date);
+for (const b of document.querySelectorAll('.newtag[data-date]')) b.hidden = !isNew(b.dataset.date);
 
 // ── 새로 열림 ── 지난번에 왔을 때보다 줄이 더 열린 미공개 작품. 처음 온 사람에게는 모두 처음이므로 붙이지 않는다
 const KEY = 'thre3ric-soon', seen = {}; let was = null; try { was = JSON.parse(localStorage.getItem(KEY)); } catch { /* 저장이 막힌 브라우저 */ }
 const look = (root, whole) => {
-  for (const e of root.querySelectorAll('[data-soon]')) { const { soon, step } = e.dataset; if (was && +step > (was[soon] || 0)) e.querySelector('.new:not([data-date])')?.removeAttribute('hidden'); seen[soon] = +step; }
+  for (const e of root.querySelectorAll('[data-soon]')) { const { soon, step } = e.dataset; if (was && +step > (was[soon] || 0)) e.querySelector('.newtag:not([data-date])')?.removeAttribute('hidden'); seen[soon] = +step; }
   try { localStorage.setItem(KEY, JSON.stringify(whole ? seen : { ...was, ...seen })); } catch { /* 위와 같다 */ }
 };
 

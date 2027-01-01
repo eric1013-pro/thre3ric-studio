@@ -1,7 +1,17 @@
-// 인트로를 장면마다 멈춰 보기, 인트로 세 가지 재생
+// 2020년과 2027년의 로고를 밀어서 비교하기, 인트로를 장면마다 멈춰 보기, 인트로 세 가지 재생
+import { all, $, motion } from './kit.js?v=81c21573';
+
+{
+  const box = $('.swap'), bar = $('input', box); let held = null;
+  const to = (v) => { bar.value = v; box.style.setProperty('--x', `${v}%`); }, at = (e) => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); };
+  bar.addEventListener('input', () => to(+bar.value));
+  box.addEventListener('pointerdown', (e) => { if (e.button) return; held = e.pointerId; box.setPointerCapture(held); box.classList.add('held'); if (e.pointerType === 'mouse') { e.preventDefault(); bar.focus({ preventScroll: true }); to(at(e)); } });
+  box.addEventListener('pointermove', (e) => { if (held === e.pointerId) to(at(e)); }); for (const t of ['pointerup', 'pointercancel']) box.addEventListener(t, () => { held = null; box.classList.remove('held'); });
+  // 처음 보일 때 한 번 슬쩍 밀어 보인다
+  if (!motion.off) new IntersectionObserver((es, o) => { if (!es.some((e) => e.isIntersecting)) return; o.disconnect(); const t0 = performance.now(); const go = (t) => { const k = Math.min(1, (t - t0) / 1500); if (held !== null) return; to(50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k * .5)); if (k < 1) requestAnimationFrame(go); else to(50); }; requestAnimationFrame(go); }, { threshold: .6 }).observe(box);
+}
 {
   const T = window.THRE3RIC || {}, END = 4250;
-  const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
   const frames = JSON.parse($('#frames').textContent);
   /** 돌고 있는 인트로를 소리까지 멈춘다. 멈춰 둔 그림에는 아무 일도 없다 */
   const hush = (list) => list.forEach((o) => o.dispatchEvent(new PointerEvent('pointerdown')));
@@ -51,7 +61,7 @@
   });
 
   const trio = all('.trio .stage').map((box) => {
-    const play = T[box.dataset.play], rest = () => still(play, box, +box.dataset.ms);
+    const play = T[box.dataset.intro], rest = () => still(play, box, +box.dataset.ms);
     let on = false;
     box.addEventListener('click', async () => {
       if (on) return;

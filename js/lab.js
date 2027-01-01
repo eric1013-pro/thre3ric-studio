@@ -1,18 +1,14 @@
 // LAB: 로고 속 액체 / 만지는 칸과 움직이는 칸 / 골라 보기와 이름 찾기 / 실험 페이지의 큰 화면
-import './id.js?v=3d0e601d';
-import { pressable } from './stage.js?v=2ea39e3e';
+import { $, all, calm as less, motion } from './kit.js?v=81c21573';
 
-pressable();
 {
-  const $ = (s, e = document) => e.querySelector(s), all = (s, e = document) => [...e.querySelectorAll(s)];
-  const less = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 861px) and (hover: hover)');
-  const store = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
+  const wide = matchMedia('(min-width: 861px) and (hover: hover)');
 
-  // 저절로 움직일지. 멈춤 버튼으로 고른 것이 먼저이고, 고르지 않았으면 기기의 움직임 줄이기와 데이터 절약을 따른다
-  const kept = store('t3-still'); let still = kept ? kept === '1' : less || !!navigator.connection?.saveData, hush = () => {};
+  // 저절로 움직일지. '움직임 멈추기'는 모든 페이지가 함께 쓴다 (src/kit.js)
+  let still = motion.off || !!navigator.connection?.saveData, hush = () => {};
 
   // ── 로고 속 액체. 가만히 있을 때의 수면은 로고 그대로 비스듬하고, 화면을 넘기거나 커서가 지나가면 출렁이다 돌아온다
-  const tank = $('.tank'), water = tank && $('.word g > path', tank);
+  const tank = $('.wall'), water = tank && $('.word g > path', tank);
   if (water) {
     const slope = .24934, middle = 430 - Math.min(+tank.dataset.count, 60) * 2.6;   // 실험이 늘수록 수위가 조금씩 오른다
     let tilt = 0, speed = 0, chop = 0, phase = 0, going = 0, last = 0;
@@ -34,7 +30,7 @@ pressable();
       if (!going) { last = performance.now(); going = requestAnimationFrame(step); }
     };
     hush = () => { cancelAnimationFrame(going); going = tilt = speed = chop = 0; draw(); };
-    let y = scrollY, x = null; const row = $('.say', tank);   // 로고가 있는 줄. 벽만 보이는 동안에는 그리지 않는다
+    let y = scrollY, x = null; const row = $('.mast', tank);   // 로고가 있는 줄. 벽만 보이는 동안에는 그리지 않는다
     addEventListener('scroll', () => { const d = scrollY - y; y = scrollY; if (y < row.offsetTop + row.offsetHeight) push(d * .012); }, { passive: true });
     row.addEventListener('pointermove', (e) => { if (x !== null) push((e.clientX - x) * -.006); x = e.clientX; });
     row.addEventListener('pointerleave', () => { x = null; });
@@ -134,12 +130,12 @@ pressable();
     };
 
     // 골라 보기와 찾기. 고른 것은 주소에 남아 뒤로 가기를 눌러도 그대로다
-    const picks = all('[data-sort]'), word = $('.seek input'), none = $('.none'), tools = $('.tools'); if (tools) tools.hidden = false;
+    const picks = all('[data-sort]'), word = $('.seek input'), none = $('.none'), tools = $('.sift'); if (tools) tools.hidden = false;
     const sift = (first) => {
       const kind = picks.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.sort || '', t = (word?.value || '').trim().toLowerCase().replace(/\s+/g, '');
       let n = 0;
       for (const b of bits) {
-        const hide = (kind && b.dataset.kind !== kind) || (t && !b.dataset.find.replace(/\s+/g, '').includes(t));
+        const hide = (kind && b.dataset.kind !== kind) || (t && !b.dataset.key.replace(/\s+/g, '').includes(t));
         b.classList.toggle('came', !first && !hide && b.hidden); b.hidden = !!hide; n += !hide;
       }
       if (none) none.hidden = !!n;
@@ -159,9 +155,7 @@ pressable();
     if (word) word.value = q.get('find') || ''; choose(picks.some((b) => b.dataset.sort === was) ? was : '', true);
     addEventListener('resize', fill);
 
-    const calm = $('.calm'), say = () => { calm.classList.toggle('off', still); calm.setAttribute('aria-label', still ? '움직임 켜기' : '움직임 멈추기'); }; calm.hidden = false;
-    calm.addEventListener('click', () => { still = !still; store('t3-still', still ? '1' : '0'); say(); if (still) { hush(); live.forEach((b) => $('iframe', b) && sleep(b)); } settle(); });
-    say();
+    let first = true; motion.on((off) => { if (first) { first = false; return; } still = off; if (still) { hush(); live.forEach((b) => $('iframe', b) && sleep(b)); } settle(); });
   }
 
   // ── 실험 페이지의 큰 화면. 만지는 실험은 바로 켜지고, 앱과 게임은 눌러야 켜진다. 휴대폰에서는 화면 가득 여는 주소로 간다
@@ -171,7 +165,7 @@ pressable();
     const run = (hand) => {
       if ($('iframe', bench)) return;
       bench.classList.add('busy');
-      const f = open(bench, bench.dataset.play);
+      const f = open(bench, bench.dataset.run);
       if (hand) f.addEventListener('load', () => f.contentWindow?.focus());
       if (bench.hasAttribute('data-auto')) return;
       const rest = Object.assign(document.createElement('button'), { type: 'button', className: 'rest', textContent: '그만하기' });

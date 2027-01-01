@@ -1,14 +1,14 @@
 // 로드맵: 세 칸에 선 캐릭터, 찜, 걷히는 줄, 관리 화면에서 연 작품과 고친 글
-import { board } from './board.js?v=5549f28a';
-import { doneRow, soonCard, soonWork } from './card.js?v=784984c5';
-import './id.js?v=3d0e601d';
-import { fill, shots } from './soon.js?v=79d8cd10';
-import { actor, live, pressable, useAssets } from './stage.js?v=2ea39e3e';
+import { board } from './board.js?v=3a7a72df';
+import { doneRow, soonCard, soonWork } from './card.js?v=d91ccc13';
+import { fill, shots } from './soon.js?v=1a0b2c66';
+import { $, all, motion, went } from './kit.js?v=81c21573';
+import { actor, live, useAssets } from './stage.js?v=c9644da7';
 
-const $ = (s) => document.querySelector(s), box = $('.climb'); useAssets($('.idspot').dataset.assets); pressable();
+const box = $('.climb'); useAssets($('.idspot').dataset.assets);
 // 칸마다 한 명. 위로 갈수록 커진다
 [['duck', 'flip'], ['robot', ''], ['goose', '']].forEach(([k, cls], i) => { box.querySelectorAll('.stair .on')[i].innerHTML = actor(k, { cls, style: '--from:-40vw' }); });
-live(box).enter();
+const pals = live(box); motion.on((y) => pals.hush(y)); pals.enter();
 
 // ── 작품마다의 두 모습 ── 지금 서 있는 것과, 상태가 바뀌면 설 것
 const making = JSON.parse($('#making').textContent), months = $('#months'), works = $('.works'), teasers = $('.teasers'), forms = {};
@@ -39,5 +39,5 @@ board.on(({ list, plan }) => {
   for (const m of new Set(out.map((x) => x.date.slice(0, 7)))) monthOf(m);
   for (const u of months.querySelectorAll('[data-month]')) fill(u, out.filter((x) => x.date.startsWith(u.dataset.month)), (x) => doneRow(x, ARROW)); sweep();
   const n = teasers.children.length; teasers.classList.toggle('n1', n === 1); teasers.classList.toggle('n2', n === 2); $('#idea .none').hidden = !!n; $('#make .none').hidden = !!works.children.length;
-  if (first) { first = false; document.getElementById(location.hash.slice(1))?.scrollIntoView(); }
+  if (first) { first = false; if (!went()) document.getElementById(location.hash.slice(1))?.scrollIntoView(); }
 });
